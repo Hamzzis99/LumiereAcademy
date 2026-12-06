@@ -2289,7 +2289,7 @@
 
     function currentPageHeading(){
       if(document.body.classList.contains('webtoon-reading')){
-        return document.querySelector('#webtoon-phase-title');
+        return document.querySelector('#webtoon-phase-title')||webtoonTitle;
       }
       return document.querySelector('[data-view="'+activeView+'"] h1');
     }
@@ -2369,12 +2369,14 @@
       if(book===currentWebtoon&&phaseNumber===currentWebtoonPhase)return false;
 
       const phase=book.phases[phaseNumber-1]||{};
+      const showPhaseNumbers=bookKey!==truthBookKey;
+      const imageLabel=escapeHtml(book.title)+(showPhaseNumbers?' Phase '+phaseNumber:'');
       const strips=[];
       if(typeof phase.image==='string'&&phase.image.trim()&&phase.width>0&&phase.height>0){
         strips.push(`
           <div class="webtoon-strip webtoon-single-image" style="--strip-ratio:${phase.width} / ${phase.height}">
             <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
-            <img data-media-image data-src="${escapeHtml(phase.image)}" width="${phase.width}" height="${phase.height}" alt="${escapeHtml(book.title)} Phase ${phaseNumber}" decoding="async" loading="lazy">
+            <img data-media-image data-src="${escapeHtml(phase.image)}" width="${phase.width}" height="${phase.height}" alt="${imageLabel}" decoding="async" loading="lazy">
           </div>`);
       }else{
         const parts=Array.isArray(phase.parts)?phase.parts:[phase];
@@ -2389,20 +2391,22 @@
             strips.push(`
               <div class="webtoon-strip" style="--strip-ratio:${width} / ${stripHeight}">
                 <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
-                <img data-media-image data-src="${escapeHtml(stripFolder+stripFile)}" width="${width}" height="${stripHeight}" alt="${escapeHtml(book.title)} Phase ${phaseNumber}${pageLabel} · 이미지 ${index}" decoding="async" loading="lazy">
+                <img data-media-image data-src="${escapeHtml(stripFolder+stripFile)}" width="${width}" height="${stripHeight}" alt="${imageLabel}${pageLabel} · 이미지 ${index}" decoding="async" loading="lazy">
               </div>`);
           }
         });
       }
 
       webtoonTitle.textContent=book.title;
-      webtoonPhaseNav.innerHTML=book.phases.map((_,index)=>{
+      webtoonPhaseNav.hidden=!showPhaseNumbers;
+      webtoonPhaseNav.innerHTML=showPhaseNumbers?book.phases.map((_,index)=>{
         const number=index+1;
         const current=number===phaseNumber?' aria-current="page"':'';
         return `<a href="${route}${number}"${current}>Phase ${number}</a>`;
-      }).join('');
+      }).join(''):'';
+      webtoonPhasePanel.setAttribute('aria-labelledby',showPhaseNumbers?'webtoon-phase-title':'webtoon-reader-title');
       webtoonPhasePanel.innerHTML=`
-        <h3 class="webtoon-phase-title" id="webtoon-phase-title" tabindex="-1">Phase ${phaseNumber}</h3>
+        ${showPhaseNumbers?`<h3 class="webtoon-phase-title" id="webtoon-phase-title" tabindex="-1">Phase ${phaseNumber}</h3>`:''}
         <div class="webtoon-page">${strips.join('')||'<p class="webtoon-page-empty">웹툰 준비 중</p>'}</div>
         <nav class="webtoon-pagination" aria-label="웹툰 페이지 이동">
           ${phaseNumber>1?`<a href="${route}${phaseNumber-1}">이전페이지</a>`:'<button type="button" disabled>이전페이지</button>'}
