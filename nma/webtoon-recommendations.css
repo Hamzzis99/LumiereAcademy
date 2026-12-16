@@ -88,8 +88,6 @@ html:has(.webtoon-recommendations[open]) { overflow: hidden; }
   background: #0b1420;
 }
 
-.webtoon-recommendation[data-book="main-story"] img { object-fit: cover; }
-
 .webtoon-recommendation-label {
   display: grid;
   grid-template-rows: auto 1fr auto;
