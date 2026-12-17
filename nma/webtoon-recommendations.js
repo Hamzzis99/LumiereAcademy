@@ -4,7 +4,7 @@ function bindWebtoonRecommendations(academyUrl, onSelect, truthRoute = 'world') 
   const books = [
     { key: 'main-story', title: '메인웹툰', subtitle: '입학식', cover: 'assets/webtoons/covers/main-story.webp' },
     { key: 'childhood-friend', title: '소꿉친구 웹툰', subtitle: 'NTR 모드 웹툰', cover: 'assets/webtoons/covers/childhood-friend.webp' },
-    { key: 'academy-truth', title: '아카데미의 진실', subtitle: '이소현 웹툰', cover: 'assets/webtoons/covers/academy-truth.webp' },
+    { key: 'academy-truth', title: '아카데미의 진실', subtitle: '외전 : 이소현 웹툰', cover: 'assets/webtoons/covers/academy-truth.webp' },
   ];
 
   const dialog = document.createElement('dialog');
