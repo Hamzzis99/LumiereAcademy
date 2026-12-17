@@ -1498,7 +1498,12 @@
         if(status)status.textContent='음악을 재생하지 못했습니다. 음악 재생 버튼을 눌러주세요.';
       }
       function play(){
-        if(!(audio instanceof HTMLAudioElement)||!audio.getAttribute('src'))return;
+        if(!(audio instanceof HTMLAudioElement))return;
+        if(!audio.hasAttribute('src')){
+          const source=audio.dataset.src;
+          if(!source)return;
+          audio.src=source;
+        }
         const currentAttempt=++attempt;blocked=false;
         try{
           audio.play().then(()=>{
@@ -1511,15 +1516,15 @@
       }
       function prepare(){
         if(!(audio instanceof HTMLAudioElement))return;
-        // Attach only inside an entry click so the waiting screen never requests the MP3.
-        if(!audio.getAttribute('src'))audio.src=audio.dataset.src;
         audio.volume=0;play();
       }
       function begin(){
         if(!(audio instanceof HTMLAudioElement))return;
         entered=true;cancelFade();audio.volume=0;
         if(audio.readyState>0){try{audio.currentTime=0}catch{}}
-        play();startVisualizer();
+        // Direct reader links skip the entrance click. Wait for the music button in that case.
+        if(audio.hasAttribute('src'))play();
+        else updateControl();
       }
       button?.addEventListener('click',()=>{
         if(!(audio instanceof HTMLAudioElement)||!entered)return;
@@ -1533,7 +1538,7 @@
       audio?.addEventListener('playing',()=>{updateControl();startVisualizer()});
       audio?.addEventListener('pause',updateControl);
       document.addEventListener('visibilitychange',()=>{
-        if(!entered)return;
+        if(!entered||!audio?.hasAttribute('src'))return;
         if(document.hidden){
           cancelFade();audio.volume=enabled&&!blocked?volume:0;
           cancelAnimationFrame(visualFrame);visualFrame=0;updateControl();
