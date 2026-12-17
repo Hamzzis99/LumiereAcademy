@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#0e1928">
   <meta name="description" content="검과 마법이 공존하는 루미에르 아카데미. 성장과 교류, 경쟁과 선택이 얽힌 중세 판타지 작품 소개.">
   <title>루미에르 아카데미</title>
@@ -191,7 +192,7 @@
     @media(prefers-reduced-motion:reduce){.gateway-whiteveil,.gateway-transit-effects,.gateway-wind,.gateway-mote{display:none}}
     .entry-screen>.gate-architecture{z-index:-4;overflow:hidden;transition:filter .6s ease}
     .entry-screen>.gate-architecture .gate-crest{opacity:.55}
-    .entry-screen:before{background:radial-gradient(ellipse at 50% 47%,rgba(4,10,18,.46),rgba(5,12,22,.28) 36%,rgba(5,12,22,.07) 77%,rgba(3,9,17,.24)),linear-gradient(0deg,rgba(4,10,18,.25),transparent 36%)}
+    .entry-screen:before{background:radial-gradient(ellipse at 50% 47%,rgba(4,10,18,.34),rgba(5,12,22,.20) 36%,rgba(5,12,22,.05) 77%,rgba(3,9,17,.16)),linear-gradient(0deg,rgba(4,10,18,.18),transparent 36%)}
     .entry-screen:not(.gate-active){padding:0}
     .entry-screen .entry-content {
       z-index:1;
@@ -360,9 +361,9 @@
     }
     .entry-buttons .entry-enter{width:100%;min-width:0;min-height:64px;padding:8px 10px;justify-content:center;border-radius:3px}
     .entry-buttons .entry-enter>span{font-family:var(--serif);font-size:16px;letter-spacing:.025em;padding-left:0;white-space:nowrap}
-    .entry-screen .entry-buttons .entry-enter:not(.entry-truth){border-color:#ddc897c9;background:#141e2fe8;color:#fff1ce}
+    .entry-screen .entry-buttons .entry-enter:not(.entry-truth){border-color:#ddc897;background:#141e2f;color:#fff1ce}
     .entry-screen .entry-buttons .entry-enter:not(.entry-truth):hover{border-color:#ffdfa0;background:#333a47}
-    .entry-screen .entry-truth{border-color:#d4ddec56;background:#101a2abd;color:#e3dfd5;backdrop-filter:blur(8px)}
+    .entry-screen .entry-truth{border-color:#8796ad;background:#182335;color:#f4efe6}
     .entry-screen .entry-truth:hover{border-color:#d4ddecaf;background:#242e40}
     .entry-truth:focus-visible{outline-color:var(--gold)}
     @media(max-width:650px){.entry-buttons .entry-enter>span{font-size:14px}}
@@ -1024,12 +1025,12 @@
       --rail:clamp(294px,35vw,550px);
       --gutter:132px;
       --reader-ink:#fff8ee;
-      --reader-glass:#19171dd9;
-      --reader-ring:#f5e4d543;
+      --reader-control:#201d25;
+      --reader-ring:#807786;
       --accent:#ebc692;
       color:var(--reader-ink); line-height:1.45;
     }
-    .webtoon-reader.is-light { --reader-ink:#272126; --reader-glass:#f7f6f2cf; --reader-ring:#2c231630; }
+    .webtoon-reader.is-light { --reader-ink:#272126; --reader-control:#f7f6f2; --reader-ring:#837b73; }
     .webtoon-reader button { color:inherit; padding:0; border:0; background:none; }
     .webtoon-reader :is(button,a):focus-visible { outline:2px solid #c89760; outline-offset:2px; }
     .webtoon-reader :is(button,.webtoon-reader-back) svg {
@@ -1080,7 +1081,7 @@
     .webtoon-phase-nav span { opacity:.45; }
     .webtoon-reader-toolbar { position:fixed; z-index:3; top:24px; right:20px; gap:9px; font-size:13px; font-weight:500; }
     #reader-top,.webtoon-reader-toolbar > :is(a,button),.webtoon-reader-toolbar .music-control {
-      background:var(--reader-glass); border:1px solid var(--reader-ring); color:var(--reader-ink); backdrop-filter:blur(10px);
+      background:var(--reader-control); border:1px solid var(--reader-ring); color:var(--reader-ink);
     }
     .webtoon-reader-toolbar .webtoon-reader-back {
       display:flex; position:fixed; top:24px; left:calc(var(--rail) + 18px); justify-content:center;
@@ -1110,7 +1111,6 @@
     .webtoon-reader-toolbar > :is(a,button):hover,#reader-top:hover { border-color:#ad8b62; }
     .webtoon-reader.is-focused { --rail:0px; --gutter:0px; }
     .webtoon-reader.is-focused :is(.webtoon-reader-header,.webtoon-reader-back,#webtoon-reader-audio,.reader-compact,#reader-top) { display:none; }
-    .webtoon-reader.is-focused #reader-focus:not(:hover) { opacity:.56; }
     #webtoon-phase { position:relative; margin-left:var(--rail); color:#fbf5ee; overflow:clip; }
     #webtoon-phase-title { position:absolute; margin:0; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
     .webtoon-page { background:#100f14; }
@@ -1185,18 +1185,19 @@
       .webtoon-reader-toolbar .reader-compact svg { flex-shrink:0; }
       .webtoon-reader-header { display:none; }
       .webtoon-reader-toolbar {
+        --reader-ink:#fff8ee; --reader-control:#27232d; --reader-ring:#807786;
         position:sticky; top:0; background:#19171e; padding:5px 10px; flex-direction:row; gap:7px; color:#fff8ee;
       }
       .webtoon-reader-toolbar .webtoon-reader-back,.webtoon-reader-toolbar .reader-compact,
       .webtoon-reader-toolbar #reader-focus,.webtoon-reader-toolbar .music-control {
-        position:static; background:transparent; border:none; color:inherit; width:35px; height:38px; display:flex; justify-content:center;
+        position:static; background:var(--reader-control); border:1px solid var(--reader-ring);
+        color:var(--reader-ink); width:35px; height:38px; display:flex; justify-content:center;
       }
-      .webtoon-reader-toolbar .reader-compact { display:flex; align-items:center; width:auto; min-width:0; border-radius:4px; gap:9px; margin-right:auto; }
+      .webtoon-reader-toolbar .reader-compact { display:flex; align-items:center; width:auto; min-width:0; border-radius:4px; padding:0 8px; gap:9px; margin-right:auto; }
       #reader-compact-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .webtoon-reader-toolbar::after { position:absolute; bottom:0; left:0; content:""; height:2px; width:var(--read,0%); background:var(--accent); }
       .webtoon-reader.is-focused .webtoon-reader-toolbar :is(.webtoon-reader-back,.reader-compact) { display:none; }
       .is-focused .webtoon-reader-toolbar { position:fixed; left:auto; top:6px; right:6px; background:transparent; padding:0; }
-      .is-focused #reader-focus { background:#19171eac; }
       .is-focused .webtoon-reader-toolbar::after,#reader-top { display:none; }
     }
     @media(max-height:670px) {
@@ -2415,9 +2416,9 @@
       ['main-story',{
         title:'메인웹툰 · 입학식', display:'입학식', series:'메인웹툰', cover:'assets/webtoons/covers/main-story.webp',
         phases:[
-          {image:'./assets/webtoons/main-story/admission/equal-split/0.webp?v=2', width:800, height:12643},
-          {image:'./assets/webtoons/main-story/admission/equal-split/1.webp?v=2', width:800, height:12643},
-          {image:'./assets/webtoons/main-story/admission/equal-split/2.webp?v=2', width:800, height:12643},
+          {image:'./assets/webtoons/main-story/admission/three-part/1.webp', width:800, height:13680},
+          {image:'./assets/webtoons/main-story/admission/three-part/2.webp', width:800, height:13680},
+          {image:'./assets/webtoons/main-story/admission/three-part/3.webp', width:800, height:13680},
         ]
       }],
       ['childhood-friend',{
