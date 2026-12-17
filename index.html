@@ -2421,7 +2421,7 @@
         ]
       }],
       ['childhood-friend',{
-        title:'소꿉친구 웹툰 · NTR 모드 웹툰', display:'아이리스', series:'프롤로그',
+        title:'소꿉친구 웹툰 · NTR 모드 웹툰', display:'아이리스', series:'프롤로그', cover:irisArt+'cover-56b.webp',
         phases:[
           {scenes:[
             irisScene(1,'알프레도의 기숙사','56b',[7696],'linear-gradient(#e7e6e2 95.998%,#171a21)',true),
@@ -2443,6 +2443,7 @@
       }],
       [truthBookKey,{
         title:'아카데미의 진실 · 이소현 외전', display:'이소현', series:'아카데미의 진실 · 외전', cover:'assets/webtoons/covers/academy-truth.webp',
+        showPageCount:false,
         phases:[
           {image:'./assets/webtoons/academy-truth/final/01.webp?v=4', width:540, height:15005},
           {image:'./assets/webtoons/academy-truth/final/02.webp?v=4', width:540, height:14480},
@@ -2510,6 +2511,7 @@
       const link=(n,text)=>n<1||n>count?`<span aria-hidden="true">${text}</span>`:
         `<a href="${route+n}" aria-label="${n}페이지"${pageNumber===n?' aria-current="page"':''}>${text}</a>`;
       webtoonTitle.textContent=book.display;
+      if(readerCover.getAttribute('src')!==book.cover)readerCover.src=book.cover;
       document.querySelector('#reader-kicker').textContent=book.series;
       document.querySelector('#reader-list-name').textContent=detailed?'장면 목록':'페이지 목록';
       webtoonPhaseNav.innerHTML=count>3?[link(pageNumber-1,'‹'),link(pageNumber,pageNumber),link(pageNumber+1,'›')].join(''):
@@ -2559,13 +2561,12 @@
       activeScene=idx;
       const scene=phase.scenes?.[idx];
       const count=currentWebtoon.phases.length;
-      const cover=scene?.cover||currentWebtoon.cover;
-      if(readerCover.getAttribute('src')!==cover)readerCover.src=cover;
-      readerCover.style.objectPosition=scene?.focus||'50% 20%';
+      const showTotal=currentWebtoon.showPageCount!==false;
+      const pageLabel=showTotal?currentWebtoonPhase+'/'+count:currentWebtoonPhase+'페이지';
       webtoonReader.classList.toggle('is-light',Boolean(scene?.light||currentWebtoon===webtoonBooks.get(truthBookKey)));
       document.querySelector('#reader-number').textContent=pageDigits(scene?.id||currentWebtoonPhase);
-      document.querySelector('#reader-label').textContent=scene?.name||currentWebtoon.series+' · 총 '+count+'페이지';
-      document.querySelector('#reader-compact-label').textContent=currentWebtoon.display+'  '+currentWebtoonPhase+'/'+count+(scene?'  ·  '+scene.name:'');
+      document.querySelector('#reader-label').textContent=scene?.name||currentWebtoon.series+(showTotal?' · 총 '+count+'페이지':'');
+      document.querySelector('#reader-compact-label').textContent=currentWebtoon.display+'  '+pageLabel+(scene?'  ·  '+scene.name:'');
       readerIndex.querySelectorAll('[data-to-scene]').forEach(link=>{
         if(Number(link.dataset.toScene)===scene?.id)link.setAttribute('aria-current','location');
         else link.removeAttribute('aria-current');
@@ -2597,8 +2598,9 @@
     readerTop.addEventListener('click',()=>jumpToScene());
     webtoonReader.querySelectorAll('[data-open-index]').forEach(button=>button.addEventListener('click',()=>{
       const banner=document.querySelector('#reader-index-cover');
-      banner.src=readerCover.src;
-      banner.style.objectPosition=readerCover.style.objectPosition;
+      const scene=currentWebtoon.phases[currentWebtoonPhase-1].scenes?.[activeScene];
+      banner.src=scene?.cover||currentWebtoon.cover;
+      banner.style.objectPosition=scene?.focus||'50% 20%';
       document.querySelector('#reader-index-kicker').textContent=currentWebtoon.display+' · '+currentWebtoonPhase+'페이지';
       document.querySelector('#reader-index-scene').textContent=document.querySelector('#reader-label').textContent;
       readerIndex.showModal();
