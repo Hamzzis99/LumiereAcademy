@@ -1014,136 +1014,195 @@
       .webtoon-shelf-card, .webtoon-book-action { transition: none; }
       .webtoon-shelf-card:is(:hover, :focus-visible) { transform: none; }
     }
-    body.webtoon-reading { background: #100f14; }
-    .webtoon-reading .header { position: relative; top: auto; }
-    .webtoon-reading .academy-page-background { display: none; }
-    body.webtoon-reading #world {
-      width: 100%;
-      max-width: none;
-      padding-block: 22px 36px;
-    }
-    .webtoon-reading #world > .page-heading,
-    .webtoon-reading #world > .webtoon-shelf { display: none; }
+    /* Webtoon reader. The scene artwork and its margins share the same backdrop. */
+    html:has(body.webtoon-reading) { scrollbar-gutter:auto; }
+    body.webtoon-reading { background:#131118; }
+    .webtoon-reading :is(.header,.footer,.academy-page-background,.ambient-fireflies),
+    .webtoon-reading #world > :is(.page-heading,.webtoon-shelf) { display:none; }
+    body.webtoon-reading #world { width:100%; max-width:none; padding:0; margin:0; }
     .webtoon-reader {
-      margin: 0;
-      padding: 0;
-      border: 0;
-      background: transparent;
+      --rail:clamp(294px,35vw,550px);
+      --gutter:132px;
+      --reader-ink:#fff8ee;
+      --reader-glass:#19171dd9;
+      --reader-ring:#f5e4d543;
+      --accent:#ebc692;
+      color:var(--reader-ink); line-height:1.45;
     }
-    .webtoon-reader-header,
-    #webtoon-phase {
-      width: min(800px, calc(100% - 40px));
-      margin-inline: auto;
+    .webtoon-reader.is-light { --reader-ink:#272126; --reader-glass:#f7f6f2cf; --reader-ring:#2c231630; }
+    .webtoon-reader button { color:inherit; padding:0; border:0; background:none; }
+    .webtoon-reader :is(button,a):focus-visible { outline:2px solid #c89760; outline-offset:2px; }
+    .webtoon-reader :is(button,.webtoon-reader-back) svg {
+      width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round;
     }
-    .webtoon-reader-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+    .webtoon-reader-header {
+      position:fixed; inset:0 auto 0 0; width:var(--rail); overflow:hidden; z-index:4; isolation:isolate;
+      color:#fbf5ee; background:#131118; border-right:1px solid #281d20;
     }
-    .webtoon-reader-back {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: #e2c88b;
-      font-size: .94rem;
+    #reader-cover,.webtoon-reader-header::after {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 20%; z-index:-2;
+    }
+    .webtoon-reader-header::after {
+      content:""; z-index:-1;
+      background:linear-gradient(180deg,#180d11ad,transparent 21%,transparent 36%,#19101a31 48%,#180f17da 74%,#110e14 95%),
+                 linear-gradient(90deg,#170a1621,transparent 64%);
+    }
+    .reader-brand {
+      position:absolute; top:4%; left:8%; display:flex; gap:10px; align-items:center;
+      font:600 16px/1.5 var(--serif); letter-spacing:.04em; filter:drop-shadow(0 1px 4px #1c0e0f82);
+    }
+    .reader-brand svg { color:#f5dbae; }
+    .reader-caption { position:absolute; inset:auto 9% clamp(23px,5vh,64px); text-shadow:0 1px 6px #20100d77; }
+    .reader-kicker { display:flex; align-items:center; gap:14px; color:#f4d9b4; font-size:13px; font-weight:600; letter-spacing:.32em; }
+    .reader-kicker::before { content:""; order:1; width:70px; height:1px; background:linear-gradient(90deg,transparent,var(--accent)); }
+    .reader-kicker::after { content:""; order:2; width:7px; height:7px; margin-left:-14px; background:var(--accent); transform:rotate(45deg); }
+    #webtoon-reader-title {
+      margin:4px 0 clamp(19px,4.5vh,60px) -.06em; font:600 clamp(49px,5.05vw,79px)/1.38 var(--serif);
+      letter-spacing:-.045em; filter:drop-shadow(0 3px 12px #24171b55);
+    }
+    .reader-scene,.reader-actions,.reader-actions button,.webtoon-phase-nav,.webtoon-reader-toolbar { display:flex; align-items:center; }
+    .reader-scene { gap:13px; font-size:16px; letter-spacing:-.02em; }
+    #reader-number { display:flex; align-items:center; gap:13px; color:var(--accent); font:21px Georgia,serif; letter-spacing:.06em; }
+    #reader-number::after { content:""; height:1px; width:27px; background:#e4cab480; }
+    .reader-track { margin:21px 0 17px; height:1px; position:relative; background:linear-gradient(to right,#f5ca87 var(--read,0%),#f7d2bb42 var(--read,0%)); }
+    .reader-track::after { content:""; position:absolute; left:var(--read,0%); top:-2px; margin-left:-2px; width:5px; height:5px; background:var(--accent); transform:rotate(45deg); }
+    .reader-actions { justify-content:space-between; gap:8px; font-size:14px; }
+    .reader-actions button { gap:10px; min-height:44px; }
+    .reader-actions button:hover { color:var(--accent); }
+    .webtoon-phase-nav { gap:8px; }
+    .webtoon-phase-nav > *,#reader-top,#reader-index header button,.webtoon-reader-toolbar > :is(a,button) {
+      display:grid; place-items:center; width:41px; height:41px; border-radius:50%; border:1px solid #f5e4d542;
+    }
+    .webtoon-phase-nav a,.webtoon-phase-nav span { font:17px Georgia,serif; }
+    .webtoon-phase-nav > [aria-current],.webtoon-phase-nav a:hover,#reader-index header button:hover {
+      background:#ffe8bd18; color:var(--accent); border-color:#e7c48fc2;
+    }
+    .webtoon-phase-nav span { opacity:.45; }
+    .webtoon-reader-toolbar { position:fixed; z-index:3; top:24px; right:20px; gap:9px; font-size:13px; font-weight:500; }
+    #reader-top,.webtoon-reader-toolbar > :is(a,button),.webtoon-reader-toolbar .music-control {
+      background:var(--reader-glass); border:1px solid var(--reader-ring); color:var(--reader-ink); backdrop-filter:blur(10px);
+    }
+    .webtoon-reader-toolbar .webtoon-reader-back {
+      display:flex; position:fixed; top:24px; left:calc(var(--rail) + 18px); justify-content:center;
+      align-items:center; width:auto; gap:7px; padding:0 12px; border-radius:24px;
     }
     .webtoon-reader-toolbar .music-control {
-      position: static;
-      min-width: 0;
-      z-index: auto;
+      position:relative; inset:auto; min-width:0; min-height:0; height:41px; width:41px;
+      justify-content:center; padding:0; box-shadow:none; border-radius:50%; translate:none;
     }
-    .webtoon-reader-header h2 {
-      margin: 0 0 16px;
-      font: 500 clamp(22px, 2.6vw, 32px)/1.4 var(--serif);
+    .webtoon-reader-toolbar #music-label,.webtoon-reader-toolbar .reader-compact,
+    #reader-focus[aria-pressed="true"] path:first-child,#reader-focus[aria-pressed="false"] path:last-child { display:none; }
+    .webtoon-reader-toolbar .music-spectrum { height:17px; width:18px; gap:3px; opacity:1; align-items:center; }
+    .webtoon-reader-toolbar .music-control[aria-pressed="false"] .music-spectrum { display:none; }
+    .webtoon-reader-toolbar .music-control[aria-pressed="false"]::before {
+      content:""; position:static; opacity:1; background:currentColor; width:15px; height:16px; transform:none;
+      clip-path:polygon(8% 33%,32% 33%,63% 7%,63% 93%,32% 67%,8% 67%);
     }
-    .webtoon-phase-nav {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+    .webtoon-reader-toolbar .music-control[aria-pressed="false"]::after {
+      content:""; position:absolute; width:20px; height:2px; background:currentColor; opacity:1; transform:rotate(45deg); inset:auto;
     }
-    .webtoon-phase-nav a,
-    .webtoon-pagination > * {
-      display: grid;
-      place-items: center;
-      min-height: 44px;
-      padding: 6px;
-      border: 1px solid rgba(211, 183, 121, .28);
-      background: #121f2e;
-      color: #d0dae4;
-      font-size: .875rem;
-    }
-    .webtoon-pagination > :disabled {
-      border-color: rgba(185, 200, 215, .18);
-      background: #101720;
-      color: #aab9c8;
-      text-align: center;
-      cursor: default;
-    }
-    .webtoon-phase-nav a[aria-current="page"] {
-      border-color: var(--gold);
-      background: #242a32;
-      color: #f1dba4;
-    }
-    .webtoon-phase-nav a:hover,
-    .webtoon-pagination a:hover {
-      border-color: var(--gold);
-      color: #f1dba4;
-    }
-    .webtoon-phase-title {
-      margin: 24px 0 14px;
-      font: 500 clamp(19px, 2.6vw, 28px)/1.5 var(--serif);
-      word-break: keep-all;
-    }
-    .webtoon-page {
-      margin: 0;
-      background: #121115;
-    }
-    .webtoon-page-divider {
-      height: 24px;
-      background: var(--night);
-    }
+    .webtoon-reader-toolbar .music-spectrum i:nth-child(1) { --bar-level:.42; }
+    .webtoon-reader-toolbar .music-spectrum i:nth-child(2) { --bar-level:.9; }
+    .webtoon-reader-toolbar .music-spectrum i:nth-child(3) { --bar-level:.63; }
+    .webtoon-reader-toolbar .music-spectrum i { height:17px; flex-basis:2px; background:currentColor; box-shadow:none; }
+
+    #reader-top { position:fixed; right:20px; bottom:27px; z-index:3; }
+    .webtoon-reader-toolbar > :is(a,button):hover,#reader-top:hover { border-color:#ad8b62; }
+    .webtoon-reader.is-focused { --rail:0px; --gutter:0px; }
+    .webtoon-reader.is-focused :is(.webtoon-reader-header,.webtoon-reader-back,#webtoon-reader-audio,.reader-compact,#reader-top) { display:none; }
+    .webtoon-reader.is-focused #reader-focus:not(:hover) { opacity:.56; }
+    #webtoon-phase { position:relative; margin-left:var(--rail); color:#fbf5ee; overflow:clip; }
+    #webtoon-phase-title { position:absolute; margin:0; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+    .webtoon-page { background:#100f14; }
     .webtoon-strip {
-      position: relative;
-      aspect-ratio: var(--strip-ratio);
+      position:relative; max-width:min(580px,calc(100% - 2 * var(--gutter))); margin:0 auto;
+      aspect-ratio:var(--strip-ratio); background:#121115;
     }
-    .webtoon-strip.webtoon-single-image {
-      aspect-ratio: auto;
+    .webtoon-strip img { position:absolute; inset:0; display:block; width:100%; height:100%; }
+    .webtoon-strip img[data-src] { visibility:hidden; }
+    .webtoon-strip.is-unavailable img { display:none; }
+    .webtoon-strip .media-fallback { position:absolute; inset:0; }
+    .webtoon-pagination { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:580px; margin:auto; padding:30px 16px 48px; }
+    .webtoon-pagination > * {
+      display:grid; place-items:center; min-height:64px; padding:8px; border-radius:6px; border:1px solid #f5e4d542;
+      font-size:14px; text-align:center;
     }
-    .webtoon-strip img {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
+    .webtoon-pagination > button { font-size:14px; border:1px solid #f5e4d542; }
+    .webtoon-pagination > :disabled { opacity:.42; }
+    .webtoon-pagination a:hover { color:var(--accent); border-color:var(--accent); }
+    #reader-index {
+      width:min(410px,calc(100% - 30px)); padding:0; border:1px solid #ffe2bb3d; border-radius:14px; background:#19171e;
+      color:#f6eee3; box-shadow:0 15px 90px #0d070a73; max-height:88dvh; scrollbar-width:thin; overscroll-behavior:contain;
     }
-    .webtoon-strip.webtoon-single-image img {
-      position: static;
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      object-fit: initial;
+    #reader-index::backdrop { background:#0b070f87; backdrop-filter:blur(5px); }
+    html:has(#reader-index[open]) { overflow:hidden; }
+    #reader-index header {
+      position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; padding:15px 22px;
+      background:#19171e; z-index:1; border-bottom:1px solid #fff1;
     }
-    .webtoon-strip img[data-src] { visibility: hidden; }
-    .webtoon-strip.is-unavailable img { display: none; }
-    .webtoon-strip .media-fallback {
-      position: absolute;
-      inset: 0;
+    #reader-index h2 { font-size:18px; margin:0; font-weight:600; }
+    #reader-index header button { width:34px; height:34px; }
+    .reader-index-banner { display:none; }
+    #reader-index nav { padding:10px 0 15px; }
+    #reader-index a { display:flex; align-items:center; font-size:15px; padding:8px 22px; gap:16px; }
+    #reader-index img { width:52px; height:45px; object-fit:cover; object-position:50% 24%; border-radius:4px; }
+    #reader-index small { width:20px; font:15px Georgia,serif; opacity:.7; }
+    #reader-index .reader-page-link { font-size:13px; color:var(--accent); padding-top:14px; padding-bottom:10px; }
+    #reader-index a::after { content:"›"; margin-left:auto; font:20px Georgia,serif; }
+    #reader-index a[aria-current],#reader-index a:hover { background:#f8d2b315; color:var(--accent); }
+    @media(max-width:1240px) {
+      .webtoon-reader { --gutter:68px; }
+      .webtoon-reader-toolbar { flex-direction:column; right:12px; }
+      .webtoon-reader-toolbar .webtoon-reader-back { left:calc(var(--rail) + 12px); padding:0; width:41px; }
+      .webtoon-reader-back span { display:none; }
+      #reader-top { right:12px; }
     }
-    .webtoon-pagination {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 16px;
+    @media(max-width:960px) {
+      .webtoon-reader { --rail:33vw; --gutter:57px; }
+      .reader-caption { left:7%; right:7%; }
+      .reader-scene { font-size:14px; }
+      .reader-actions,.reader-actions button,.webtoon-phase-nav { gap:5px; font-size:13px; }
+      .webtoon-phase-nav > * { width:33px; height:33px; }
+      .reader-brand svg { width:26px; }
+      .webtoon-reader .reader-brand { font-size:14px; }
+      .webtoon-phase-nav a,.webtoon-phase-nav span { font-size:15px; }
     }
-    @media (max-width: 650px) {
-      .webtoon-reader-header,
-      #webtoon-phase { width: 100%; }
-      .webtoon-reader-header, .webtoon-phase-title, .webtoon-pagination {
-        padding-left: max(12px, env(safe-area-inset-left));
-        padding-right: max(12px, env(safe-area-inset-right));
+    @media(max-width:755px),(max-height:540px) {
+      .webtoon-reader { --rail:0px; --gutter:0px; }
+      .reader-index-banner {
+        display:block; position:relative; isolation:isolate; height:clamp(100px,20dvh,178px); overflow:hidden;
       }
+      .reader-index-banner #reader-index-cover {
+        position:absolute; inset:0; height:100%; width:100%; border-radius:0; object-fit:cover; z-index:-1;
+      }
+      .reader-index-banner div {
+        position:absolute; inset:0; padding:17px 22px; display:flex; flex-direction:column; justify-content:flex-end;
+        background:linear-gradient(70deg,#19171ee6,transparent 85%),linear-gradient(transparent 60%,#19171ece);
+      }
+      .reader-index-banner span { font-size:12px; letter-spacing:.04em; color:var(--accent); }
+      .reader-index-banner strong { font:600 20px/1.6 var(--serif); }
+      .webtoon-reader-toolbar .reader-compact { font-size:12px; }
+      .webtoon-reader-toolbar .reader-compact svg { flex-shrink:0; }
+      .webtoon-reader-header { display:none; }
+      .webtoon-reader-toolbar {
+        position:sticky; top:0; background:#19171e; padding:5px 10px; flex-direction:row; gap:7px; color:#fff8ee;
+      }
+      .webtoon-reader-toolbar .webtoon-reader-back,.webtoon-reader-toolbar .reader-compact,
+      .webtoon-reader-toolbar #reader-focus,.webtoon-reader-toolbar .music-control {
+        position:static; background:transparent; border:none; color:inherit; width:35px; height:38px; display:flex; justify-content:center;
+      }
+      .webtoon-reader-toolbar .reader-compact { display:flex; align-items:center; width:auto; min-width:0; border-radius:4px; gap:9px; margin-right:auto; }
+      #reader-compact-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .webtoon-reader-toolbar::after { position:absolute; bottom:0; left:0; content:""; height:2px; width:var(--read,0%); background:var(--accent); }
+      .webtoon-reader.is-focused .webtoon-reader-toolbar :is(.webtoon-reader-back,.reader-compact) { display:none; }
+      .is-focused .webtoon-reader-toolbar { position:fixed; left:auto; top:6px; right:6px; background:transparent; padding:0; }
+      .is-focused #reader-focus { background:#19171eac; }
+      .is-focused .webtoon-reader-toolbar::after,#reader-top { display:none; }
+    }
+    @media(max-height:670px) {
+      .reader-caption { bottom:14px; }
+      #webtoon-reader-title { margin-bottom:12px; }
+      .reader-track { margin:12px 0 9px; }
     }
   </style>
 </head>
@@ -1315,14 +1374,55 @@
       </nav>
       <section class="webtoon-reader" id="world-webtoon-reader" aria-labelledby="webtoon-reader-title" hidden>
         <header class="webtoon-reader-header">
-          <div class="webtoon-reader-toolbar">
-            <a class="webtoon-reader-back" href="#world">← 웹툰 목록</a>
-            <div id="webtoon-reader-audio"></div>
+          <img id="reader-cover" alt="" decoding="async">
+          <a class="reader-brand" href="#home" aria-label="루미에르 아카데미 홈">
+            <svg viewBox="0 0 60 70" width="32" height="40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M30 3Q21 15 30 36Q39 15 30 3Z M29 44Q24 17 5 22Q2 35 17 37Q4 22 27 44M31 44Q36 17 55 22Q58 35 43 37Q56 22 33 44" fill="currentColor"/>
+              <path d="M20 43H40M22 47H38M30 47V64M30 47Q21 61 10 49M30 47Q39 61 50 49 M18 12L4 34L30 66L56 34L42 12"/>
+            </svg>
+            루미에르 아카데미
+          </a>
+          <div class="reader-caption">
+            <div class="reader-kicker" id="reader-kicker"></div>
+            <h2 id="webtoon-reader-title"></h2>
+            <div class="reader-scene"><span id="reader-number"></span><span id="reader-label"></span></div>
+            <div class="reader-track" aria-hidden="true"></div>
+            <div class="reader-actions">
+              <button type="button" data-open-index aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 4v2m0 5v2m0 5v2"/></svg>
+                <span id="reader-list-name">장면 목록</span>
+              </button>
+              <nav class="webtoon-phase-nav" id="webtoon-phase-nav" aria-label="페이지 선택"></nav>
+            </div>
           </div>
-          <h2 id="webtoon-reader-title"></h2>
-          <nav class="webtoon-phase-nav" id="webtoon-phase-nav" aria-label="웹툰 Phase 선택"></nav>
         </header>
+        <div class="webtoon-reader-toolbar">
+          <a class="webtoon-reader-back" href="#world" title="웹툰 목록" aria-label="웹툰 목록">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l-7 7 7 7M6 12h15"/></svg><span>웹툰 목록</span>
+          </a>
+          <button class="reader-compact" type="button" data-open-index aria-label="웹툰 목차" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span id="reader-compact-label"></span>
+          </button>
+          <div id="webtoon-reader-audio"></div>
+          <button id="reader-focus" type="button" title="집중 읽기" aria-label="집중 읽기" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
+          </button>
+        </div>
         <article id="webtoon-phase" aria-labelledby="webtoon-phase-title"></article>
+        <button type="button" id="reader-top" aria-label="페이지 맨 위로" title="페이지 맨 위로" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11l6-6 6 6M12 5v15"/></svg>
+        </button>
+        <dialog id="reader-index" aria-labelledby="reader-index-title">
+          <header><h2 id="reader-index-title">목차</h2>
+            <button type="button" aria-label="목차 닫기" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+          </header>
+          <div class="reader-index-banner" aria-hidden="true">
+            <img id="reader-index-cover" alt="">
+            <div><span id="reader-index-kicker"></span><strong id="reader-index-scene"></strong></div>
+          </div>
+          <nav aria-label="웹툰 목차"></nav>
+        </dialog>
       </section>
     </section>
     <section class="page-view wrap" id="academy" data-view="academy" hidden aria-labelledby="academy-title">
@@ -2306,9 +2406,14 @@
       return '#world/'+truthBookKey+'/'+page;
     }
 
+    const irisArt='./assets/webtoons/childhood-friend/prologue/iris/maruburi/';
+    const irisNight='#171a21';
+    function irisScene(id,name,cover,heights,background=irisNight,light=false,focus='50% 20%'){
+      return {id,name,cover:irisArt+'cover-'+cover+'.webp',heights,background,light,focus};
+    }
     const webtoonBooks=new Map([
       ['main-story',{
-        title:'메인웹툰 · 입학식',
+        title:'메인웹툰 · 입학식', display:'입학식', series:'메인웹툰', cover:'assets/webtoons/covers/main-story.webp',
         phases:[
           {image:'./assets/webtoons/main-story/admission/equal-split/0.webp?v=2', width:800, height:12643},
           {image:'./assets/webtoons/main-story/admission/equal-split/1.webp?v=2', width:800, height:12643},
@@ -2316,16 +2421,28 @@
         ]
       }],
       ['childhood-friend',{
-        title:'소꿉친구 웹툰 · NTR 모드 웹툰',
+        title:'소꿉친구 웹툰 · NTR 모드 웹툰', display:'아이리스', series:'프롤로그',
         phases:[
-          {image:'./assets/webtoons/childhood-friend/prologue/iris/0.webp?v=2', width:600, height:16362},
-          {image:'./assets/webtoons/childhood-friend/prologue/iris/1.webp?v=2', width:600, height:15894},
-          {image:'./assets/webtoons/childhood-friend/prologue/iris/2.webp?v=3', width:600, height:16349},
+          {scenes:[
+            irisScene(1,'알프레도의 기숙사','56b',[7696],'linear-gradient(#e7e6e2 95.998%,#171a21)',true),
+            irisScene(2,'처음 내민 손','9b',[9572,6980]),
+          ]},
+          {scenes:[
+            irisScene(3,'골목 밖으로','19',[8995]),
+            irisScene(4,'박수가 멎는 순간','20',[7892],'linear-gradient(#171a21 84.82%,#000 84.82% 98.277%,#171a21 98.277%)'),
+            irisScene(5,'기사가 되고 싶었어','34',[6483]),
+          ]},
+          {scenes:[
+            irisScene(6,'특별 입학 추천','35',[10142]),
+            irisScene(7,'입학식','47',[3726],'linear-gradient(#171a21 91.787%,#e7e6e2)',false,'55% 36%'),
+            irisScene(8,'약속의 보증','50',[7615],'linear-gradient(#e7e6e2 98.004%,#171a21)',true),
+            irisScene(9,'말하지 못한 진심','56b',[8225],'linear-gradient(#171a21 30.602%,#000 33.252%)'),
+          ]},
         ],
         legacyPhases:{4:2,5:3,6:3,7:3}
       }],
       [truthBookKey,{
-        title:'아카데미의 진실 · 이소현 외전',
+        title:'아카데미의 진실 · 이소현 외전', display:'이소현', series:'아카데미의 진실 · 외전', cover:'assets/webtoons/covers/academy-truth.webp',
         phases:[
           {image:'./assets/webtoons/academy-truth/final/01.webp?v=4', width:540, height:15005},
           {image:'./assets/webtoons/academy-truth/final/02.webp?v=4', width:540, height:14480},
@@ -2359,83 +2476,178 @@
     const musicButton=document.querySelector('#music-toggle');
     const musicButtonHome=musicButton.parentNode;
     const musicButtonAfter=musicButton.nextSibling;
-    const webtoonStripHeight=2048;
-    let currentWebtoon;
-    let currentWebtoonPhase=0;
+    const readerIndex=document.querySelector('#reader-index');
+    const readerCover=document.querySelector('#reader-cover');
+    const readerTop=document.querySelector('#reader-top');
+    const readerFocus=document.querySelector('#reader-focus');
+    const readerToolbar=document.querySelector('.webtoon-reader-toolbar');
+    const pageDigits=n=>String(n).padStart(2,'0');
+    let currentWebtoon,currentWebtoonPhase=0,sceneNodes=[],activeScene=-1;
 
     function resolveWebtoonPhase(book,phaseValue){
       const requested=Number(phaseValue);
       return book.phases[requested-1]?requested:(book.legacyPhases?.[requested]||1);
     }
-
+    function stripMarkup(image,width,height,label){
+      return `<div class="webtoon-strip" style="--strip-ratio:${width} / ${height}">
+        <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
+        <img data-media-image data-src="${escapeHtml(image)}" width="${width}" height="${height}" alt="${escapeHtml(label)}" decoding="async" loading="lazy">
+      </div>`;
+    }
+    function pageMarkup(phase,label){
+      if(!phase.scenes)return stripMarkup(phase.image,phase.width,phase.height,label);
+      return phase.scenes.map(scene=>{
+        const strips=scene.heights.map((h,i)=>stripMarkup(
+          irisArt+scene.id+(i?'b':'')+'.webp',800,h,scene.name+(i?' (계속)':'')
+        )).join('');
+        return `<section data-scene="${scene.id}" aria-label="${scene.name}" style="background:${scene.background}">${strips}</section>`;
+      }).join('');
+    }
+    function renderReaderIndex(bookKey,book,pageNumber){
+      const route='#world/'+bookKey+'/';
+      const count=book.phases.length;
+      const detailed=Boolean(book.phases[0].scenes);
+      const link=(n,text)=>n<1||n>count?`<span aria-hidden="true">${text}</span>`:
+        `<a href="${route+n}" aria-label="${n}페이지"${pageNumber===n?' aria-current="page"':''}>${text}</a>`;
+      webtoonTitle.textContent=book.display;
+      document.querySelector('#reader-kicker').textContent=book.series;
+      document.querySelector('#reader-list-name').textContent=detailed?'장면 목록':'페이지 목록';
+      webtoonPhaseNav.innerHTML=count>3?[link(pageNumber-1,'‹'),link(pageNumber,pageNumber),link(pageNumber+1,'›')].join(''):
+        book.phases.map((_,i)=>link(i+1,i+1)).join('');
+      document.querySelector('#reader-index-title').textContent=book.display+' · 목차';
+      readerIndex.querySelector('nav').innerHTML=book.phases.map((phase,i)=>{
+        const page=i+1;
+        const active=page===pageNumber?' aria-current="page"':'';
+        const heading=`<a href="${route+page}" class="${detailed?'reader-page-link':''}"${active}>${page}페이지</a>`;
+        const links=(phase.scenes||[]).map(s=>`<a href="${route+page}/${s.id}" data-to-scene="${s.id}">
+          <small>${pageDigits(s.id)}</small><img src="${s.cover}" loading="lazy" alt="">${s.name}</a>`).join('');
+        return heading+links;
+      }).join('');
+    }
     function renderWebtoonPhase(bookKey,book,phaseValue){
       const route='#world/'+bookKey+'/';
       const phaseNumber=resolveWebtoonPhase(book,phaseValue);
-      if(phaseValue&&String(phaseNumber)!==phaseValue){
-        history.replaceState(history.state,'',route+phaseNumber);
-      }
+      if(phaseValue&&String(phaseNumber)!==phaseValue)history.replaceState(history.state,'',route+phaseNumber);
       if(book===currentWebtoon&&phaseNumber===currentWebtoonPhase)return false;
-
-      const phase=book.phases[phaseNumber-1]||{};
-      const showPhaseNumbers=bookKey!==truthBookKey;
-      const imageLabel=escapeHtml(book.title)+(showPhaseNumbers?' Phase '+phaseNumber:'');
-      const strips=[];
-      if(typeof phase.image==='string'&&phase.image.trim()&&phase.width>0&&phase.height>0){
-        strips.push(`
-          <div class="webtoon-strip webtoon-single-image" style="--strip-ratio:${phase.width} / ${phase.height}">
-            <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
-            <img data-media-image data-src="${escapeHtml(phase.image)}" width="${phase.width}" height="${phase.height}" alt="${imageLabel}" decoding="async" loading="lazy">
-          </div>`);
-      }else{
-        const parts=Array.isArray(phase.parts)?phase.parts:[phase];
-        parts.forEach((part,partIndex)=>{
-          const {stripFolder,width,height=0,label=''}=part||{};
-          if(partIndex>0&&height>0)strips.push('<div class="webtoon-page-divider" aria-hidden="true"></div>');
-          for(let top=0;top<height;top+=webtoonStripHeight){
-            const index=Math.floor(top/webtoonStripHeight)+1;
-            const stripFile=String(index).padStart(2,'0')+'.webp';
-            const stripHeight=Math.min(webtoonStripHeight,height-top);
-            const pageLabel=label?` · ${escapeHtml(label)}`:'';
-            strips.push(`
-              <div class="webtoon-strip" style="--strip-ratio:${width} / ${stripHeight}">
-                <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
-                <img data-media-image data-src="${escapeHtml(stripFolder+stripFile)}" width="${width}" height="${stripHeight}" alt="${imageLabel}${pageLabel} · 이미지 ${index}" decoding="async" loading="lazy">
-              </div>`);
-          }
-        });
-      }
-
-      webtoonTitle.textContent=book.title;
-      webtoonPhaseNav.hidden=!showPhaseNumbers;
-      webtoonPhaseNav.innerHTML=showPhaseNumbers?book.phases.map((_,index)=>{
-        const number=index+1;
-        const current=number===phaseNumber?' aria-current="page"':'';
-        return `<a href="${route}${number}"${current}>Phase ${number}</a>`;
-      }).join(''):'';
-      webtoonPhasePanel.setAttribute('aria-labelledby',showPhaseNumbers?'webtoon-phase-title':'webtoon-reader-title');
+      const phase=book.phases[phaseNumber-1];
+      const label=book.title+' · '+phaseNumber+'페이지';
+      renderReaderIndex(bookKey,book,phaseNumber);
       webtoonPhasePanel.innerHTML=`
-        ${showPhaseNumbers?`<h3 class="webtoon-phase-title" id="webtoon-phase-title" tabindex="-1">Phase ${phaseNumber}</h3>`:''}
-        <div class="webtoon-page">${strips.join('')||'<p class="webtoon-page-empty">웹툰 준비 중</p>'}</div>
+        <h3 id="webtoon-phase-title" tabindex="-1">${escapeHtml(label)}</h3>
+        <div class="webtoon-page">${pageMarkup(phase,label)}</div>
         <nav class="webtoon-pagination" aria-label="웹툰 페이지 이동">
-          ${phaseNumber>1?`<a href="${route}${phaseNumber-1}">이전페이지</a>`:'<button type="button" disabled>이전페이지</button>'}
-          ${phaseNumber<book.phases.length?`<a href="${route}${phaseNumber+1}">다음페이지</a>`:
-            `<button type="button" class="webtoon-end-button" data-webtoon-recommendations="${bookKey}" aria-haspopup="dialog">마지막 페이지입니다.<small>다른 웹툰 보기 →</small></button>`}
+          ${phaseNumber>1?`<a href="${route}${phaseNumber-1}">이전 페이지</a>`:'<button type="button" disabled>이전 페이지</button>'}
+          ${phaseNumber<book.phases.length?`<a href="${route}${phaseNumber+1}">다음 페이지</a>`:
+            `<button type="button" class="webtoon-end-button" data-webtoon-recommendations="${bookKey}" aria-haspopup="dialog">마지막 페이지입니다<small>다른 웹툰 보기 →</small></button>`}
         </nav>`;
       currentWebtoon=book;
       currentWebtoonPhase=phaseNumber;
+      activeScene=-1;
+      sceneNodes=Array.from(webtoonPhasePanel.querySelectorAll('[data-scene]'));
       return true;
     }
 
+    function syncReader(){
+      if(webtoonReader.hidden||!currentWebtoon)return;
+      const phase=currentWebtoon.phases[currentWebtoonPhase-1];
+      const y=window.innerHeight*.23;
+      const idx=Math.max(0,sceneNodes.findLastIndex(node=>node.getBoundingClientRect().top<=y));
+      const ratio=Math.min(1,Math.max(0,window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
+      webtoonReader.style.setProperty('--read',(ratio*100).toFixed(2)+'%');
+      readerTop.hidden=window.scrollY<innerHeight;
+      if(activeScene===idx)return;
+      activeScene=idx;
+      const scene=phase.scenes?.[idx];
+      const count=currentWebtoon.phases.length;
+      const cover=scene?.cover||currentWebtoon.cover;
+      if(readerCover.getAttribute('src')!==cover)readerCover.src=cover;
+      readerCover.style.objectPosition=scene?.focus||'50% 20%';
+      webtoonReader.classList.toggle('is-light',Boolean(scene?.light||currentWebtoon===webtoonBooks.get(truthBookKey)));
+      document.querySelector('#reader-number').textContent=pageDigits(scene?.id||currentWebtoonPhase);
+      document.querySelector('#reader-label').textContent=scene?.name||currentWebtoon.series+' · 총 '+count+'페이지';
+      document.querySelector('#reader-compact-label').textContent=currentWebtoon.display+'  '+currentWebtoonPhase+'/'+count+(scene?'  ·  '+scene.name:'');
+      readerIndex.querySelectorAll('[data-to-scene]').forEach(link=>{
+        if(Number(link.dataset.toScene)===scene?.id)link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    function readerOffset(){return getComputedStyle(readerToolbar).position==='sticky'?readerToolbar.offsetHeight:0}
+    function jumpToScene(id){
+      if(webtoonReader.hidden)return;
+      const node=sceneNodes.find(el=>el.dataset.scene===id);
+      const top=node?node.getBoundingClientRect().top+window.scrollY-readerOffset():0;
+      window.scrollTo({top,behavior:'instant'});
+      syncReader();
+    }
+    function toggleReadingFocus(){
+      const art=webtoonPhasePanel.querySelector('.webtoon-page');
+      const box=art.getBoundingClientRect(),center=innerHeight/2;
+      const anchor=(center-box.top)/box.height;
+      const start=scrollY<1;
+      const focused=webtoonReader.classList.toggle('is-focused');
+      readerFocus.setAttribute('aria-pressed',String(focused));
+      readerFocus.title=focused?'집중 읽기 종료':'집중 읽기';
+      readerFocus.setAttribute('aria-label',readerFocus.title);
+      const after=art.getBoundingClientRect();
+      window.scrollTo({top:start?0:after.top+scrollY+anchor*after.height-center,behavior:'instant'});
+      syncReader();
+    }
+    readerFocus.addEventListener('click',toggleReadingFocus);
+    readerTop.addEventListener('click',()=>jumpToScene());
+    webtoonReader.querySelectorAll('[data-open-index]').forEach(button=>button.addEventListener('click',()=>{
+      const banner=document.querySelector('#reader-index-cover');
+      banner.src=readerCover.src;
+      banner.style.objectPosition=readerCover.style.objectPosition;
+      document.querySelector('#reader-index-kicker').textContent=currentWebtoon.display+' · '+currentWebtoonPhase+'페이지';
+      document.querySelector('#reader-index-scene').textContent=document.querySelector('#reader-label').textContent;
+      readerIndex.showModal();
+      const selected=readerIndex.querySelector('[aria-current="location"]')||readerIndex.querySelector('[aria-current="page"]');
+      readerIndex.scrollTop=selected?Math.max(0,selected.offsetTop-readerIndex.clientHeight*.5):0;
+    }));
+    readerIndex.querySelector('button').addEventListener('click',()=>readerIndex.close());
+    readerIndex.addEventListener('click',event=>{
+      if(event.target!==readerIndex)return;
+      const r=readerIndex.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)readerIndex.close();
+    });
+    webtoonReader.addEventListener('click',event=>{
+      const link=event.target.closest('a[href^="#world/"]');
+      if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if(readerIndex.open)readerIndex.close();
+      if(location.hash===link.hash){
+        event.preventDefault();
+        jumpToScene(link.dataset.toScene);
+      }
+    });
+    window.addEventListener('keydown',event=>{
+      if(webtoonReader.hidden||event.repeat||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||document.querySelector('dialog[open]'))return;
+      if(event.key==='Escape'&&webtoonReader.classList.contains('is-focused'))toggleReadingFocus();
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        const dir=event.key==='ArrowLeft'?-1:1;
+        const link=webtoonPhasePanel.querySelectorAll('.webtoon-pagination > *')[dir<0?0:1];
+        if(link instanceof HTMLAnchorElement)link.click();
+      }
+    });
+    window.addEventListener('scroll',syncReader,{passive:true});
+    window.addEventListener('resize',syncReader);
     function updateWebtoonReader(bookKey,phaseValue){
       const book=webtoonBooks.get(bookKey);
       const wasOpen=!webtoonReader.hidden;
+      if(readerIndex.open)readerIndex.close();
       webtoonReader.hidden=!book;
       document.body.classList.toggle('webtoon-reading',Boolean(book));
       if(book){
         if(musicButton.parentNode!==webtoonAudioSlot)webtoonAudioSlot.append(musicButton);
         return renderWebtoonPhase(bookKey,book,phaseValue)||!wasOpen;
       }
-      if(wasOpen)musicButtonHome.insertBefore(musicButton,musicButtonAfter);
+      if(wasOpen){
+        musicButtonHome.insertBefore(musicButton,musicButtonAfter);
+        webtoonReader.classList.remove('is-focused');
+        readerFocus.setAttribute('aria-pressed','false');
+        readerFocus.title='집중 읽기';
+        readerFocus.setAttribute('aria-label','집중 읽기');
+      }
       return wasOpen;
     }
     function updateView(){
@@ -2482,6 +2694,7 @@
           heading.focus({preventScroll:true});
         }
       }
+      if(!webtoonReader.hidden)jumpToScene(parts[3]);
       if(requested==='main')document.getElementById(requested)?.scrollIntoView();
       if(mediaEntered)prepareAcademyBackground();
       refreshMedia();syncCharacterDetail();syncAcademyAmbience();
