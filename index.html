@@ -2844,8 +2844,7 @@
     const truthMargins={
       1: [memoryIn(14924)],
       2: [memoryIn(-81)],
-      3: [memoryOut(6798),memoryIn(8131),memoryOut(8977)],
-      4: [memoryIn(529),memoryOut(2939)],
+      3: [memoryOut(6177)],
       5: [memoryIn(3340),memoryOut(5003)],
       6: [memoryIn(7970),memoryOut(12179),memoryIn(12961),memoryOut(14689)],
       // 칼을 드러낸 순간부터 다음 장의 외침이 끝날 때까지 검정 여백을 이어 둔다.
@@ -2862,7 +2861,7 @@
       20:[memoryOut(135)]
     };
     function pageMargins(stops,height){
-      // 전환이 없는 11, 12, 15장은 처음부터 끝까지 같은 종이색이다.
+      // 전환이 없는 4, 11, 12, 15장은 처음부터 끝까지 같은 종이색이다.
       if(!stops?.length)return {background:truthPaper,lightAt:()=>true};
       if(stops.length===1)return {background:stops[0][1],lightAt:()=>stops[0][1]===truthPaper};
       const colors=stops.map(([row,color])=>color+' '+(row*100/height).toFixed(5)+'%');
@@ -2958,12 +2957,12 @@
             truthScene(5, 4890, '그해 크리스마스', 20),
             truthScene(6, 10442, '집에 돌아오면', 10),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/03.webp?v=4', width:540, height:14244, name:'소현의 거절과 그의 대답', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/03.webp?v=5', width:540, height:14244, name:'소현의 거절과 그의 대답', scenes:[
             truthScene(7, 0, '거울 앞에서', 18),
             truthScene(8, 6820, '도움은 필요 없어', 8),
             truthScene(9, 11570, '그래도 계속할 거야', 8),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/04.webp?v=4', width:540, height:13495, name:'한빛고의 영웅', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/04.webp?v=5', width:540, height:13495, name:'한빛고의 영웅', scenes:[
             truthScene(10, 0, '그놈도 미웠다', 12),
             truthScene(11, 2960, '다들 들어 줘!', 9),
           ]},
