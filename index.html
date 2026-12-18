@@ -1118,9 +1118,9 @@
       position:relative; max-width:min(580px,calc(100% - 2 * var(--gutter))); margin:0 auto;
       aspect-ratio:var(--strip-ratio); background:#121115;
     }
-    .webtoon-page.is-truth { position:relative; }
-    .webtoon-page.is-truth [data-scene] { position:absolute; left:0; pointer-events:none; }
-    .webtoon-page.is-truth .webtoon-strip:not(.is-unavailable) { background:transparent; }
+    .webtoon-page.has-margins { position:relative; }
+    .webtoon-page.has-margins [data-scene] { position:absolute; left:0; pointer-events:none; }
+    .webtoon-page.has-margins .webtoon-strip:not(.is-unavailable) { background:transparent; }
     .webtoon-strip img { position:absolute; inset:0; display:block; width:100%; height:100%; }
     .webtoon-strip img[data-src] { visibility:hidden; }
     .webtoon-strip.is-unavailable img { display:none; }
@@ -2436,10 +2436,10 @@
       19:[memoryIn(0)],
       20:[memoryOut(135)]
     };
-    function truthPageMargins(number,height){
-      const stops=truthMargins[number]?.flat();
+    function pageMargins(stops,height){
       // 전환이 없는 11, 12, 15장은 처음부터 끝까지 같은 종이색이다.
-      if(!stops)return {background:truthPaper,lightAt:()=>true};
+      if(!stops?.length)return {background:truthPaper,lightAt:()=>true};
+      if(stops.length===1)return {background:stops[0][1],lightAt:()=>stops[0][1]===truthPaper};
       const colors=stops.map(([row,color])=>color+' '+(row*100/height).toFixed(5)+'%');
       const background='linear-gradient('+colors.join(',')+')';
       // 원고와 같은 비율로 여백을 그리고, 읽는 위치에 맞춰 도구의 명암만 전환한다.
@@ -2464,13 +2464,38 @@
       const cover='./assets/webtoons/academy-truth/covers/'+String(id).padStart(2,'0')+'.webp';
       return {id,y,name,cover,focus:'50% '+focusY+'%'};
     }
+    // 입학식 장면 좌표는 각 페이지 WebP의 위쪽부터 센 원본 픽셀이다.
+    function admissionScene(id,y,name,focusY){
+      const cover='./assets/webtoons/main-story/covers/'+String(id).padStart(2,'0')+'.webp';
+      return {id,y,name,cover,focus:'50% '+focusY+'%'};
+    }
     const webtoonBooks=new Map([
       ['main-story',{
         title:'메인웹툰 · 입학식', display:'입학식', series:'메인웹툰', cover:'assets/webtoons/covers/main-story.webp',
         phases:[
-          {image:'./assets/webtoons/main-story/admission/three-part/1.webp', width:800, height:13680},
-          {image:'./assets/webtoons/main-story/admission/three-part/2.webp', width:800, height:13680},
-          {image:'./assets/webtoons/main-story/admission/three-part/3.webp?v=2', width:800, height:13680},
+          // 800px 원고의 각성, 검 끝, 로이드 장면에 맞춰 좌우 여백도 같은 행에서 바꾼다.
+          {image:'./assets/webtoons/main-story/admission/three-part/1.webp?v=8ce686fb', width:800, height:13680,
+           margins:[[3498,'#000'],[3498,truthPaper]], name:'언덕 위의 초대', scenes:[
+            admissionScene(1, 0, '마지막 목소리', 45),
+            admissionScene(2, 2404, '눈을 뜬 순간', 42),
+            admissionScene(3, 6340, '이사장의 초대', 25),
+            admissionScene(4, 10214, '루미에르 아카데미', 24),
+          ]},
+          {image:'./assets/webtoons/main-story/admission/three-part/2.webp', width:800, height:13680,
+           margins:[[12344,truthPaper],[12344,truthNight]], name:'특례 입학생', scenes:[
+            admissionScene(5, 0, '입학식장의 소문', 22),
+            admissionScene(6, 3900, '노엘의 한마디', 23),
+            admissionScene(7, 6560, 'F급 판정', 19),
+            admissionScene(8, 9480, '대강당에 울린 비명', 80),
+          ]},
+          {image:'./assets/webtoons/main-story/admission/three-part/3.webp?v=2', width:800, height:13680,
+           margins:[[0,'#000']], name:'환영사', scenes:[
+            admissionScene(9, 0, '검을 내린 로이드', 34),
+            admissionScene(10, 2736, '세라피나의 첫 박수', 27),
+            admissionScene(11, 5192, '힘이 곧 자격', 21),
+            admissionScene(12, 7816, '끝까지 살아남아', 22),
+            admissionScene(13, 9820, '창가의 이사장', 20),
+          ]},
         ]
       }],
       ['childhood-friend',{
@@ -2618,7 +2643,7 @@
     const readerToolbar=document.querySelector('.webtoon-reader-toolbar');
     const pageDigits=n=>String(n).padStart(2,'0');
     let currentWebtoon,currentWebtoonPhase=0,sceneNodes=[],activeScene=-1;
-    let readerPage,truthSheet;
+    let readerPage,readerMargins;
 
     function resolveWebtoonPhase(book,phaseValue){
       const requested=Number(phaseValue);
@@ -2654,10 +2679,14 @@
       webtoonTitle.textContent=book.display;
       if(readerCover.getAttribute('src')!==book.cover)readerCover.src=book.cover;
       document.querySelector('#reader-kicker').textContent=book.series;
-      document.querySelector('#reader-list-name').textContent=detailed?'장면 목록':'페이지 목록';
+      const listName=bookKey==='main-story'?'장면 목록':'목차';
+      document.querySelector('#reader-list-name').textContent='장면 목록';
+      readerToolbar.querySelector('[data-open-index]').setAttribute('aria-label',book.display+' '+listName);
+      readerIndex.querySelector('nav').setAttribute('aria-label',book.display+' '+listName);
+      readerIndex.querySelector('header button').setAttribute('aria-label',listName+' 닫기');
       webtoonPhaseNav.innerHTML=count>3?[link(pageNumber-1,'‹'),link(pageNumber,pageNumber),link(pageNumber+1,'›')].join(''):
         book.phases.map((_,i)=>link(i+1,i+1)).join('');
-      document.querySelector('#reader-index-title').textContent=book.display+' · 목차';
+      document.querySelector('#reader-index-title').textContent=book.display+' · '+listName;
       readerIndex.querySelector('nav').innerHTML=book.phases.map((phase,i)=>{
         const page=i+1;
         const active=page===pageNumber?' aria-current="page"':'';
@@ -2685,10 +2714,12 @@
             `<button type="button" class="webtoon-end-button" data-webtoon-recommendations="${bookKey}" aria-haspopup="dialog">마지막 페이지입니다<small>다른 웹툰 보기 →</small></button>`}
         </nav>`;
       readerPage=webtoonPhasePanel.querySelector('.webtoon-page');
-      truthSheet=bookKey===truthBookKey?truthPageMargins(phaseNumber,phase.height):null;
-      if(truthSheet){
-        readerPage.classList.add('is-truth');
-        readerPage.style.background=truthSheet.background;
+      const isTruth=bookKey===truthBookKey;
+      readerMargins=phase.image?pageMargins(isTruth?truthMargins[phaseNumber]?.flat():phase.margins,phase.height):null;
+      if(isTruth)readerPage.classList.add('is-truth');
+      if(readerMargins){
+        readerPage.classList.add('has-margins');
+        readerPage.style.background=readerMargins.background;
       }
       currentWebtoon=book;
       currentWebtoonPhase=phaseNumber;
@@ -2703,9 +2734,9 @@
       const y=window.innerHeight*.23;
       const idx=Math.max(0,sceneNodes.findLastIndex(node=>node.getBoundingClientRect().top<=y));
       const ratio=Math.min(1,Math.max(0,window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
-      if(truthSheet){
+      if(readerMargins){
         const bounds=readerPage.getBoundingClientRect();
-        if(bounds.height)webtoonReader.classList.toggle('is-light',truthSheet.lightAt((y-bounds.top)/bounds.height));
+        if(bounds.height)webtoonReader.classList.toggle('is-light',readerMargins.lightAt((y-bounds.top)/bounds.height));
       }
       webtoonReader.style.setProperty('--read',(ratio*100).toFixed(2)+'%');
       readerTop.hidden=window.scrollY<innerHeight;
@@ -2715,10 +2746,11 @@
       const count=currentWebtoon.phases.length;
       const showTotal=currentWebtoon.showPageCount!==false;
       const pageLabel=showTotal?currentWebtoonPhase+'/'+count:currentWebtoonPhase+'페이지';
-      if(!truthSheet)webtoonReader.classList.toggle('is-light',Boolean(scene?.light));
+      if(!readerMargins)webtoonReader.classList.toggle('is-light',Boolean(scene?.light));
       document.querySelector('#reader-number').textContent=pageDigits(scene?.id||currentWebtoonPhase);
       document.querySelector('#reader-label').textContent=scene?.name||currentWebtoon.series+(showTotal?' · 총 '+count+'페이지':'');
-      document.querySelector('#reader-compact-label').textContent=currentWebtoon.display+'  '+pageLabel+(scene?'  ·  '+scene.name:'');
+      const compactTitle=currentWebtoon===webtoonBooks.get('main-story')?'장면 목록':currentWebtoon.display;
+      document.querySelector('#reader-compact-label').textContent=compactTitle+'  '+pageLabel+(scene?'  ·  '+scene.name:'');
       readerIndex.querySelectorAll('[data-to-scene]').forEach(link=>{
         if(Number(link.dataset.toScene)===scene?.id)link.setAttribute('aria-current','location');
         else link.removeAttribute('aria-current');
