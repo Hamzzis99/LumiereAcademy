@@ -1484,7 +1484,7 @@
   <dialog class="spoiler-dialog" id="academy-truth-warning" aria-labelledby="academy-truth-warning-title" aria-describedby="academy-truth-warning-copy">
     <div class="spoiler-mark" aria-hidden="true">!</div>
     <h2 id="academy-truth-warning-title">주의</h2>
-    <p id="academy-truth-warning-copy">해당 웹툰은 데이터 <strong>85MB</strong> 사용량이 필요한 장편 웹툰이며<br>이소현 캐릭터 단독 웹툰이라 중요한 웹툰이 아닙니다.</p>
+    <p id="academy-truth-warning-copy">해당 웹툰은 데이터 <strong>약 90MB</strong> 사용량이 필요한 장편 웹툰이며<br>이소현 캐릭터 단독 웹툰이라 중요한 웹툰이 아닙니다.</p>
     <div class="spoiler-actions">
       <button class="button" id="academy-truth-warning-cancel" type="button">취소</button>
       <button class="button primary" id="academy-truth-warning-confirm" type="button">확인</button>
@@ -2837,30 +2837,32 @@
       return '#world/'+truthBookKey+'/'+page;
     }
 
-    // 이소현 외전 540px 원고에서 여백이 바뀌는 행. 2장과 14장은 앞 장의 전환이 이어진다.
+    // 이소현 외전 540px 원고에서 여백이 바뀌는 행. 3장과 15장은 앞 장의 전환이 이어진다.
     const truthPaper='#e7e6e2',truthNight='#171a21';
     const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
     const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
     const truthMargins={
-      1: [memoryIn(14924)],
-      2: [memoryIn(-81)],
-      3: [memoryOut(6177)],
-      5: [memoryIn(3340),memoryOut(5003)],
-      6: [memoryIn(7970),memoryOut(12179)],
-      // 칼을 드러낸 순간부터 다음 장의 외침이 끝날 때까지 검정 여백을 이어 둔다.
-      7: [[[5725,truthPaper],[5725,'#000']]],
-      8: [[[4378,'#000'],[4378,truthPaper]]],
-      11:[memoryIn(6904),memoryOut(8313)],
-      13:[memoryIn(13128),memoryOut(16069)],
-      14:[memoryOut(-43)],
-      16:[memoryIn(49),memoryOut(4122)],
-      17:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
-      18:[memoryIn(8267),memoryOut(9947)],
-      19:[memoryIn(0)],
-      20:[memoryOut(135)]
+      2: [memoryIn(9738)],
+      3: [memoryIn(-81)],
+      4: [memoryOut(6176)],
+      6: [memoryIn(3340),memoryOut(5003)],
+      7: [memoryIn(7970),memoryOut(12179)],
+      // 습격 장면은 검정 여백, 중간의 짧은 회상 두 컷은 원고의 회상색을 쓴다.
+      8: [[[5725,truthPaper],[5725,'#000']]],
+      9: [[[1192,'#000'],[1192,truthNight],[1883,truthNight],[1883,'#000'],
+           [1981,'#000'],[1981,truthNight],[2627,truthNight],[2627,'#000'],
+           [4378,'#000'],[4378,truthPaper]]],
+      12:[memoryIn(6904),memoryOut(8313)],
+      14:[memoryIn(13128),memoryOut(16069)],
+      15:[memoryOut(-43)],
+      17:[memoryIn(116),memoryOut(4539)],
+      18:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
+      19:[memoryIn(8267),memoryOut(9947)],
+      20:[memoryIn(0)],
+      21:[memoryOut(135)]
     };
     function pageMargins(stops,height){
-      // 전환이 없는 4, 9, 10, 12, 15장은 처음부터 끝까지 같은 종이색이다.
+      // 전환이 없는 1, 5, 10, 11, 13, 16장은 처음부터 끝까지 같은 종이색이다.
       if(!stops?.length)return {background:truthPaper,lightAt:()=>true};
       if(stops.length===1)return {background:stops[0][1],lightAt:()=>stops[0][1]===truthPaper};
       const colors=stops.map(([row,color])=>color+' '+(row*100/height).toFixed(5)+'%');
@@ -2946,109 +2948,111 @@
         title:'아카데미의 진실 · 이소현 외전', display:'이소현', series:'아카데미의 진실 · 외전', cover:'assets/webtoons/covers/academy-truth.webp',
         showPageCount:false,
         phases:[
-          {image:'./assets/webtoons/academy-truth/final/01.webp?v=4', width:540, height:15005, name:'옆자리에 온 전학생', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/01.webp?v=2575c79a9c', width:540, height:5446, name:'프롤로그 · 너와 나의 이야기', scenes:[
             truthScene(1, 0, '너와 나의 이야기', 18),
-            truthScene(2, 5187, '열여덟, 이소현', 14),
-            truthScene(3, 8480, '다가오는 발소리', 9),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/02.webp?v=4', width:540, height:14480, name:'진희주와 보호자', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/02.webp?v=6633d3ae56', width:540, height:9819, name:'옆자리에 온 전학생', scenes:[
+            truthScene(2, 0, '열여덟, 이소현', 14),
+            truthScene(3, 3293, '다가오는 발소리', 9),
+          ]},
+          {image:'./assets/webtoons/academy-truth/final/03.webp?v=fa44ab758a', width:540, height:14480, name:'진희주와 보호자', scenes:[
             truthScene(4, 0, '다시 만난 진희주', 9),
             truthScene(5, 4890, '그해 크리스마스', 20),
             truthScene(6, 10442, '집에 돌아오면', 10),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/03.webp?v=5', width:540, height:14244, name:'소현의 거절과 그의 대답', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/04.webp?v=25e5b694c2', width:540, height:14244, name:'소현의 거절과 그의 대답', scenes:[
             truthScene(7, 0, '거울 앞에서', 18),
             truthScene(8, 6820, '도움은 필요 없어', 8),
             truthScene(9, 11570, '그래도 계속할 거야', 8),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/04.webp?v=5', width:540, height:13495, name:'한빛고의 영웅', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/05.webp?v=dd1d762d5e', width:540, height:13495, name:'한빛고의 영웅', scenes:[
             truthScene(10, 0, '그놈도 미웠다', 12),
             truthScene(11, 2960, '다들 들어 줘!', 9),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/05.webp?v=3', width:540, height:13416, name:'같이 싸우자는 말', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/06.webp?v=209ba040ac', width:540, height:13416, name:'같이 싸우자는 말', scenes:[
             truthScene(12, 0, '옥상에서', 18),
             truthScene(13, 3340, '교실 안의 시선', 9),
             truthScene(14, 8160, '같은 출발선', 15),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/06.webp?v=5', width:540, height:15000, name:'한 번만 믿어 보기로 했다', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/07.webp?v=c2de74358f', width:540, height:15000, name:'한 번만 믿어 보기로 했다', scenes:[
             truthScene(15, 0, '그럼 약속해', 15),
             truthScene(16, 7970, '뉴스에 나온 우리 학교'),
             truthScene(17, 12179, '마지막 판결', 17),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/07.webp?v=5', width:540, height:14037, name:'하굣길의 습격', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/08.webp?v=809dd1625e', width:540, height:14037, name:'하굣길의 습격', scenes:[
             truthScene(18, 0, '데이트 신청', 18),
             truthScene(19, 5678, '검은 후드'),
             truthScene(20, 9265, '사람이 찔렸어', 35),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/08.webp?v=13', width:540, height:14162, name:'멈췄던 발이 움직였다', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/09.webp?v=22e3cfb9fa', width:540, height:14162, name:'멈췄던 발이 움직였다', scenes:[
             truthScene(21, 0, '움직여, 이소현', 16),
             truthScene(22, 3564, '이거 안 놔?', 22),
             truthScene(23, 8100, '눈 떠!', 10),
             truthScene(24, 12016, '구급차 안에서', 27),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/09.webp?v=8', width:540, height:14348, name:'병실에서 시작된 가족', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/10.webp?v=d80d4936e6', width:540, height:14348, name:'병실에서 시작된 가족', scenes:[
             truthScene(25, 0, '병실에서의 고백', 9),
             truthScene(26, 2450, '처음 맡은 집안일', 8),
             truthScene(27, 9650, '검과 방패', 4),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/10.webp?v=5', width:540, height:14454, name:'같이 내러 가자', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/11.webp?v=379c7e4000', width:540, height:15462, name:'새 정장과 약속', scenes:[
             truthScene(28, 0, '이 가족의 방패'),
             truthScene(29, 4250, '비상 상황!', 10),
             truthScene(30, 8940, '새 정장과 약속', 13),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/11.webp?v=8', width:540, height:16319, name:'생방송에서 남긴 소원', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/12.webp?v=4ff93f988d', width:540, height:16319, name:'생방송에서 남긴 소원', scenes:[
             truthScene(31, 0, '유리에게 온 전화', 10),
             truthScene(32, 4770, '긴급 기자회견', 15),
             truthScene(33, 13102, '마지막 부탁', 23),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/12.webp?v=4', width:540, height:12790, name:'소현의 눈물과 법정의 반격', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/13.webp?v=f0bcd8585e', width:540, height:12790, name:'소현의 눈물과 법정의 반격', scenes:[
             truthScene(34, 0, '타지 말라고!', 12),
             truthScene(35, 4060, '변호사가 된 소현', 3),
             truthScene(36, 6916, '공개 재판', 9),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/13.webp?v=4', width:540, height:16112, name:'그들이 숨긴 진실', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/14.webp?v=e9e753213d', width:540, height:16112, name:'그들이 숨긴 진실', scenes:[
             truthScene(37, 0, '면역자의 고백', 13),
             truthScene(38, 6270, '내기는 내가 졌어', 23),
             truthScene(39, 9340, '비공개 보고서', 14),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/14.webp?v=4', width:540, height:15956, name:'잠든 사람과 걸려 온 전화', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/15.webp?v=45c43fd5ae', width:540, height:15956, name:'잠든 사람과 걸려 온 전화', scenes:[
             truthScene(40, 0, '깨어나지 않는 너', 22),
             truthScene(41, 4950, '2040년, 김수현의 전화', 15),
             truthScene(42, 13036, '다시 만날 수 있다면', 16),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/15.webp?v=4', width:540, height:16296, name:'김수현의 고백과 소현의 결심', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/16.webp?v=342f673ca1', width:540, height:16296, name:'김수현의 고백과 소현의 결심', scenes:[
             truthScene(43, 0, '뭐가 목적인 거죠?', 15),
             truthScene(44, 4560, '아내를 잃은 사람'),
-            truthScene(45, 11500, '남겨질 가족', 20),
+            truthScene(45, 11386, '남겨질 가족', 20),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/16.webp?v=4', width:540, height:15944, name:'아버지께 남긴 약속', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/17.webp?v=ca39dc3014', width:540, height:15857, name:'아버지께 남긴 약속', scenes:[
             truthScene(46, 0, '넥타이 선물', 18),
-            truthScene(47, 4130, '다녀오겠습니다', 6),
-            truthScene(48, 8870, '녹음을 마치고'),
+            truthScene(47, 4619, '다녀오겠습니다', 6),
+            truthScene(48, 8820, '녹음을 마치고'),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/17.webp?v=4', width:540, height:12471, name:'접속과 재회의 연습', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/18.webp?v=77cdffb280', width:540, height:12471, name:'접속과 재회의 연습', scenes:[
             truthScene(49, 0, '접속 준비', 25),
             truthScene(50, 3294, '무전 너머의 목소리', 12),
             truthScene(51, 7415, '횟집 농담과 빈 책상', 12),
             truthScene(52, 9090, '무슨 말부터 하지', 10),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/18.webp?v=4', width:540, height:14110, name:'나를 기억하지 못해도', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/19.webp?v=319f9bc1f7', width:540, height:14110, name:'나를 기억하지 못해도', scenes:[
             truthScene(53, 0, '어디서 뵌 적 있나요?', 10),
             truthScene(54, 3998, '연구실의 모니터', 13),
             truthScene(55, 8267, '그때, 옥상', 15),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/19.webp?v=3', width:540, height:11619, name:'약속했던 프러포즈', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/20.webp?v=322efc4458', width:540, height:11619, name:'약속했던 프러포즈', scenes:[
             truthScene(56, 0, '옥상에서 건 내기', 12),
             truthScene(57, 4210, '결혼하자, 이소현', 14),
             truthScene(58, 8530, '준비해 온 한 장', 50),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/20.webp?v=4', width:540, height:8023, name:'언덕에서 다시', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/21.webp?v=37250afda5', width:540, height:9307, name:'언덕에서 다시', scenes:[
             truthScene(59, 0, '벌써 53번째입니다', 50),
             truthScene(60, 3110, '한 번 이길 수 있다면', 18),
-            truthScene(61, 5250, '언덕 위의 첫인사', 20),
+            truthScene(61, 5430, '언덕 위의 첫인사', 20),
           ]},
         ],
-        legacyPhases:{21:20,22:20}
+        legacyPhases:{22:21}
       }]
     ]);
     const webtoonReader=document.querySelector('#world-webtoon-reader');
@@ -3271,6 +3275,15 @@
         url.hash=route;
         history.replaceState(history.state,'',url);
         parts=route.slice(1).split('/');
+      }
+      // 프롤로그를 분리하기 전에 저장한 링크도 같은 장면을 연다.
+      if(parts[0]==='world'&&parts[1]===truthBookKey&&parts[3]){
+        const scenePage=webtoonBooks.get(truthBookKey).phases.findIndex(p=>p.scenes.some(s=>String(s.id)===parts[3]))+1;
+        if(scenePage&&parts[2]!==String(scenePage)){
+          parts[2]=String(scenePage);
+          url.hash=parts.join('/');
+          history.replaceState(history.state,'',url);
+        }
       }
       const requested=parts[0]||'home';
       const nextView=views.some(view=>view.dataset.view===requested)?requested:'home';
