@@ -1324,6 +1324,11 @@
     .webtoon-page.has-margins [data-scene] { position:absolute; left:0; pointer-events:none; }
     .webtoon-page.has-margins .webtoon-strip:not(.is-unavailable) { background:transparent; }
     .webtoon-strip img { position:absolute; inset:0; display:block; width:100%; height:100%; }
+    /* 원고가 로드되면 목차에 저장된 높이 대신 WebP 자체 비율을 따른다. */
+    .webtoon-page.is-truth .webtoon-strip:not(.is-unavailable) { aspect-ratio:auto; }
+    .webtoon-page.is-truth .webtoon-strip img {
+      position:static; height:auto; aspect-ratio:auto var(--strip-ratio);
+    }
     .webtoon-strip img[data-src] { visibility:hidden; }
     .webtoon-strip.is-unavailable img { display:none; }
     .webtoon-strip .media-fallback { position:absolute; inset:0; }
