@@ -2837,23 +2837,28 @@
     const truthBookKey='academy-truth';
     const entryParams=new URLSearchParams(location.search);
 
-    function truthReaderRoute(legacyPage){
-      // 예전 #truth 주소는 원고 파일 번호를 썼다. 합쳐진 두 파일은 첫 장면으로 연결한다.
-      const file=Number(legacyPage);
+    // 공개판 한 페이지에 들어가는 원본 WebP 번호. 장면 번호와 파일명은 그대로 둔다.
+    const truthPageFiles=[
+      [1], [2,3], [4], [5,6,7], [8,9], [10,11], [12,13],
+      [14], [15,16], [17], [18], [19], [20,21]
+    ];
+    function truthReaderRoute(legacyPage=1){
+      // 예전 #truth 주소는 파일 번호를 썼다. 합쳐진 뒷부분도 그 파일의 첫 장면으로 연결한다.
+      const file=Number(legacyPage)===22?21:Number(legacyPage);
       const route='#world/'+truthBookKey+'/';
-      if(file===6)return route+'5/12';
-      if(file===7)return route+'5/15';
-      const page=file>=8&&file<=21?file-2:file;
-      return route+resolveWebtoonPhase(webtoonBooks.get(truthBookKey),page);
+      const index=truthPageFiles.findIndex(group=>group.includes(file));
+      if(index<0)return route+1;
+      const stripIndex=truthPageFiles[index].indexOf(file);
+      const strip=webtoonBooks.get(truthBookKey).phases[index].strips[stripIndex];
+      return route+(index+1)+(stripIndex?'/'+strip.scenes[0].id:'');
     }
 
-    // 키는 공개 페이지가 아니라 540px WebP 파일 번호다. 3장과 15장은 앞 장의 전환이 이어진다.
+    // 키는 540px WebP 파일 번호다. 02~03은 한 페이지에서 회상으로 한 번만 전환한다.
     const truthPaper='#e7e6e2',truthNight='#171a21';
     const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
     const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
     const truthMargins={
       2: [memoryIn(9738)],
-      3: [memoryIn(-81)],
       4: [memoryOut(5262)],
       6: [memoryIn(1683),memoryOut(2718)],
       7: [memoryIn(7970),memoryOut(11876)],
@@ -2900,17 +2905,18 @@
       return {id,y,name,cover,focus:'50% '+focusY+'%'};
     }
     function truthPages(files){
-      const pages=files.map((file,i)=>({...file,margins:truthMargins[i+1]?.flat()}));
-      // 05~07은 같은 폭의 원본을 이어 읽는다. 장면 위치와 양옆 여백도 같은 만큼 옮긴다.
-      const strips=pages.slice(4,7);
-      const joined={name:strips[0].name,strips,height:0,scenes:[],margins:[]};
-      for(const strip of strips){
-        const offset=joined.height;
-        joined.scenes.push(...strip.scenes.map(scene=>({...scene,y:offset+scene.y})));
-        for(const [y,color] of strip.margins||[])joined.margins.push([offset+y,color]);
-        joined.height+=strip.height;
-      }
-      return [...pages.slice(0,4),joined,...pages.slice(7)];
+      return truthPageFiles.map(group=>{
+        const strips=group.map(n=>files[n-1]);
+        const page={name:strips[0].name,strips,height:0,scenes:[],margins:[]};
+        // 장면과 양옆 여백 모두 이 페이지 안에서 앞선 그림의 높이만큼 내린다.
+        for(const n of group){
+          const strip=files[n-1],offset=page.height;
+          page.scenes.push(...strip.scenes.map(scene=>({...scene,y:offset+scene.y})));
+          for(const [y,color] of truthMargins[n]?.flat()||[])page.margins.push([offset+y,color]);
+          page.height+=strip.height;
+        }
+        return page;
+      });
     }
     // 입학식 장면 좌표는 각 페이지 WebP의 위쪽부터 센 원본 픽셀이다.
     function admissionScene(id,y,name,focusY){
@@ -3074,8 +3080,7 @@
             truthScene(60, 3110, '한 번 이길 수 있다면', 18),
             truthScene(61, 5430, '언덕 위의 첫인사', 20),
           ]},
-        ]),
-        legacyPhases:{20:18,21:19,22:19}
+        ])
       }]
     ]);
     const webtoonReader=document.querySelector('#world-webtoon-reader');
@@ -3293,10 +3298,17 @@
       const url=new URL(location.href);
       const legacyPrelude=url.searchParams.get('entry')==='truth';
       const legacyRoute=parts[0]==='truth';
-      if(legacyPrelude||legacyRoute){
-        const page=legacyRoute?(parts[1]==='archive'?parts[2]:parts[1]):legacyPrelude?parts[1]:parts[2];
-        const route=truthReaderRoute(page);
+      const truthLink=parts[0]==='world'&&parts[1]===truthBookKey;
+      // 장면 번호가 없는 이전 공유 링크는 해당 판의 첫 파일을 기준으로 한 번만 변환한다.
+      const version=url.searchParams.get('v');
+      const oldEdition=version==='9809022aba-19'||version==='2bc170d215-1';
+      const oldPage=truthLink&&!parts[3]&&Number(parts[2])>truthPageFiles.length;
+      if(legacyPrelude||legacyRoute||oldPage||(truthLink&&oldEdition&&!parts[3])){
+        let file=legacyRoute?(parts[1]==='archive'?parts[2]:parts[1]):legacyPrelude?parts[1]:parts[2];
+        if(truthLink&&version!=='2bc170d215-1'&&file>=6&&file<=19)file=Number(file)+2;
+        const route=truthReaderRoute(file);
         if(legacyPrelude){url.searchParams.delete('entry');url.searchParams.delete('cue')}
+        if(oldEdition)url.searchParams.delete('v');
         url.hash=route;
         history.replaceState(history.state,'',url);
         parts=route.slice(1).split('/');
@@ -3304,8 +3316,9 @@
       // 페이지가 합쳐지거나 나뉘어도 저장한 장면 번호로 새 위치를 찾는다.
       if(parts[0]==='world'&&parts[1]===truthBookKey&&parts[3]){
         const scenePage=webtoonBooks.get(truthBookKey).phases.findIndex(p=>p.scenes.some(s=>String(s.id)===parts[3]))+1;
-        if(scenePage&&parts[2]!==String(scenePage)){
+        if(scenePage&&(parts[2]!==String(scenePage)||oldEdition)){
           parts[2]=String(scenePage);
+          if(oldEdition)url.searchParams.delete('v');
           url.hash=parts.join('/');
           history.replaceState(history.state,'',url);
         }
