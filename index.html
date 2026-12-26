@@ -2847,7 +2847,7 @@
 
     // 공개판 한 페이지에 들어가는 원본 WebP 번호. 장면 번호와 파일명은 그대로 둔다.
     const truthPageFiles=[
-      [1], [2,3], [4], [5,6,7], [8,9], [10,11], [12,13],
+      [1], [2,3,4], [5,6,7], [8,9], [10,11], [12,13],
       [14,15], [15,16], [17,18], [18,19], [20,21]
     ];
     function truthReaderRoute(legacyPage=1){
@@ -2861,7 +2861,7 @@
       return route+(index+1)+(stripIndex?'/'+strip.scenes[0].id:'');
     }
 
-    // 키는 540px WebP 파일 번호다. 02~03은 한 페이지에서 회상으로 한 번만 전환한다.
+    // 키는 540px WebP 파일 번호다. 02~04는 한 페이지에서 회상으로 들어갔다가 현재로 돌아온다.
     const truthPaper='#e7e6e2',truthNight='#171a21';
     const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
     const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
@@ -2999,17 +2999,17 @@
         title:'아카데미의 진실 · 이소현 외전', display:'이소현', series:'아카데미의 진실 · 외전', cover:'assets/webtoons/covers/academy-truth.webp',
         showPageCount:false,
         phases:truthPages([
-          {image:'./assets/webtoons/academy-truth/final/01.webp?v=bcbb0a7e97', width:540, height:7314, name:'프롤로그 · 너와 나의 이야기', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/01.webp?v=6db59ee66f', width:540, height:7367, name:'프롤로그 · 너와 나의 이야기', scenes:[
             truthScene(1, 0, '너와 나의 이야기', 18),
           ]},
           {image:'./assets/webtoons/academy-truth/final/02.webp?v=af37bbc258', width:540, height:10145, name:'옆자리에 온 전학생', scenes:[
             truthScene(2, 0, '열여덟, 이소현', 14),
             truthScene(3, 3620, '다가오는 발소리', 9),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/03.webp?v=56dd0c5233', width:540, height:13985, name:'진희주와 보호자', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/03.webp?v=225995eb6d', width:540, height:13893, name:'진희주와 보호자', scenes:[
             truthScene(4, 0, '다시 만난 진희주', 9),
             truthScene(5, 4890, '그해 크리스마스', 20),
-            truthScene(6, 10195, '집에 돌아오면', 10),
+            truthScene(6, 10217, '집에 돌아오면', 10),
           ]},
           {image:'./assets/webtoons/academy-truth/final/04.webp?v=61429118d3', width:540, height:13293, name:'소현의 거절과 그의 대답', scenes:[
             truthScene(7, 0, '거울 앞에서', 18),
@@ -3330,16 +3330,20 @@
       // 장면 번호가 없는 이전 공유 링크는 해당 판의 첫 파일을 기준으로 한 번만 변환한다.
       const version=url.searchParams.get('v');
       const edition13=version==='50dbc7238c-13'||version==='fcb0a09d79-13';
-      const oldEdition=edition13||version==='9809022aba-19'||version==='2bc170d215-1';
+      const edition12=/^(?:f976340|82f8b76|3e46244|40b7ea7)[0-9a-f]*(?:-12)?$/i.test(version);
+      const oldEdition=edition12||edition13||version==='9809022aba-19'||version==='2bc170d215-1';
       const oldPage=truthLink&&!parts[3]&&Number(parts[2])>truthPageFiles.length;
       if(legacyPrelude||legacyRoute||oldPage||(truthLink&&oldEdition&&!parts[3])){
         let file=legacyRoute?(parts[1]==='archive'?parts[2]:parts[1]):legacyPrelude?parts[1]:parts[2];
         let route;
-        if(truthLink&&edition13){
-          const firstScene=[1,2,7,10,18,25,31,37,version==='50dbc7238c-13'?40:41,46,49,53,56];
+        if(truthLink&&(edition12||edition13)){
+          // 이전 3페이지의 첫 장면 '거울 앞에서'를 새 2페이지 안에서 찾는다.
+          const firstScene=edition12
+            ? [1,2,7,10,18,25,31,37,41,46,50,56]
+            : [1,2,7,10,18,25,31,37,version==='50dbc7238c-13'?40:41,46,49,53,56];
           route='#world/'+truthBookKey+'/1/'+(firstScene[Number(file)-1]||1);
         }else{
-          if(truthLink&&!oldEdition&&Number(file)===13)file=20;
+          if(truthLink&&!oldEdition&&[12,13].includes(Number(file)))file=20;
           else if(truthLink&&version!=='2bc170d215-1'&&file>=6&&file<=19)file=Number(file)+2;
           route=truthReaderRoute(file);
         }
