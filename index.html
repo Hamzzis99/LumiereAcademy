@@ -1329,6 +1329,12 @@
     .webtoon-page.is-truth .webtoon-strip img {
       position:static; height:auto; aspect-ratio:auto var(--strip-ratio);
     }
+    .webtoon-page.is-truth .webtoon-strip.is-slice {
+      overflow:clip; aspect-ratio:var(--slice-ratio);
+    }
+    .webtoon-page.is-truth .webtoon-strip.is-slice img {
+      position:absolute; transform:translateY(var(--slice-y));
+    }
     .webtoon-strip img[data-src] { visibility:hidden; }
     .webtoon-strip.is-unavailable img { display:none; }
     .webtoon-strip .media-fallback { position:absolute; inset:0; }
@@ -2840,7 +2846,7 @@
     // 공개판 한 페이지에 들어가는 원본 WebP 번호. 장면 번호와 파일명은 그대로 둔다.
     const truthPageFiles=[
       [1], [2,3], [4], [5,6,7], [8,9], [10,11], [12,13],
-      [14], [15,16], [17], [18], [19], [20,21]
+      [14,15], [15,16], [17], [18], [19], [20,21]
     ];
     function truthReaderRoute(legacyPage=1){
       // 예전 #truth 주소는 파일 번호를 썼다. 합쳐진 뒷부분도 그 파일의 첫 장면으로 연결한다.
@@ -2858,7 +2864,7 @@
     const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
     const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
     const truthMargins={
-      2: [memoryIn(9738)],
+      2: [memoryIn(10064)],
       4: [memoryOut(5262)],
       6: [memoryIn(1683),memoryOut(2718)],
       7: [memoryIn(7970),memoryOut(11876)],
@@ -2868,8 +2874,7 @@
            [1981,'#000'],[1981,truthNight],[2627,truthNight],[2627,'#000'],
            [4378,'#000'],[4378,truthPaper]]],
       12:[memoryIn(6958),memoryOut(8367)],
-      14:[memoryIn(12270),memoryOut(14622)],
-      15:[memoryOut(-43)],
+      14:[memoryIn(12035),memoryOut(14387)],
       17:[memoryIn(115),memoryOut(4447)],
       18:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
       19:[memoryIn(8267),memoryOut(9947)],
@@ -2877,7 +2882,7 @@
       21:[memoryOut(135)]
     };
     function pageMargins(stops,height){
-      // 전환이 없는 1, 5, 10, 11, 13, 16장은 처음부터 끝까지 같은 종이색이다.
+      // 전환이 없는 페이지는 처음부터 끝까지 같은 종이색이다.
       if(!stops?.length)return {background:truthPaper,lightAt:()=>true};
       if(stops.length===1)return {background:stops[0][1],lightAt:()=>stops[0][1]===truthPaper};
       const colors=stops.map(([row,color])=>color+' '+(row*100/height).toFixed(5)+'%');
@@ -2905,15 +2910,22 @@
       return {id,y,name,cover,focus:'50% '+focusY+'%'};
     }
     function truthPages(files){
+      // 15번 파일의 캡슐 장면은 8쪽 끝에, 2040년부터는 9쪽에 표시한다.
+      const phoneStart=files[14].scenes.find(s=>s.id===41).y;
       return truthPageFiles.map(group=>{
-        const strips=group.map(n=>files[n-1]);
-        const page={name:strips[0].name,strips,height:0,scenes:[],margins:[]};
+        const page={name:files[group[0]-1].name,strips:[],height:0,scenes:[],margins:[]};
         // 장면과 양옆 여백 모두 이 페이지 안에서 앞선 그림의 높이만큼 내린다.
         for(const n of group){
-          const strip=files[n-1],offset=page.height;
-          page.scenes.push(...strip.scenes.map(scene=>({...scene,y:offset+scene.y})));
+          const strip=files[n-1];
+          const start=n===15&&n===group[0]?phoneStart:0;
+          const end=n===15&&n!==group[0]?phoneStart:strip.height;
+          const scenes=strip.scenes.filter(s=>s.y>=start&&s.y<end);
+          const offset=page.height-start;
+          if(start)page.name=scenes[0].name;
+          page.strips.push({...strip,scenes,start,end});
+          page.scenes.push(...scenes.map(scene=>({...scene,y:offset+scene.y})));
           for(const [y,color] of truthMargins[n]?.flat()||[])page.margins.push([offset+y,color]);
-          page.height+=strip.height;
+          page.height+=end-start;
         }
         return page;
       });
@@ -2980,9 +2992,9 @@
           {image:'./assets/webtoons/academy-truth/final/01.webp?v=0d4b4ea44a', width:540, height:5446, name:'프롤로그 · 너와 나의 이야기', scenes:[
             truthScene(1, 0, '너와 나의 이야기', 18),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/02.webp?v=6633d3ae56', width:540, height:9819, name:'옆자리에 온 전학생', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/02.webp?v=af37bbc258', width:540, height:10145, name:'옆자리에 온 전학생', scenes:[
             truthScene(2, 0, '열여덟, 이소현', 14),
-            truthScene(3, 3293, '다가오는 발소리', 9),
+            truthScene(3, 3620, '다가오는 발소리', 9),
           ]},
           {image:'./assets/webtoons/academy-truth/final/03.webp?v=56dd0c5233', width:540, height:13985, name:'진희주와 보호자', scenes:[
             truthScene(4, 0, '다시 만난 진희주', 9),
@@ -3039,15 +3051,15 @@
             truthScene(35, 4060, '변호사가 된 소현', 3),
             truthScene(36, 6916, '공개 재판', 9),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/14.webp?v=8448535400', width:540, height:14665, name:'그들이 숨긴 진실', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/14.webp?v=906af76281', width:540, height:14430, name:'그들이 숨긴 진실', scenes:[
             truthScene(37, 0, '면역자의 고백', 13),
-            truthScene(38, 5575, '내기는 내가 졌어', 23),
-            truthScene(39, 8552, '비공개 보고서', 14),
+            truthScene(38, 5340, '내기는 내가 졌어', 23),
+            truthScene(39, 8317, '비공개 보고서', 14),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/15.webp?v=42f3146369', width:540, height:14662, name:'잠든 사람과 걸려 온 전화', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/15.webp?v=8dd9625e03', width:540, height:13573, name:'잠든 사람과 걸려 온 전화', scenes:[
             truthScene(40, 0, '깨어나지 않는 너', 22),
             truthScene(41, 4911, '2040년, 김수현의 전화', 15),
-            truthScene(42, 11966, '다시 만날 수 있다면', 16),
+            truthScene(42, 10877, '다시 만날 수 있다면', 16),
           ]},
           {image:'./assets/webtoons/academy-truth/final/16.webp?v=8604f120a6', width:540, height:13947, name:'김수현의 고백과 소현의 결심', scenes:[
             truthScene(43, 0, '뭐가 목적인 거죠?', 15),
@@ -3104,8 +3116,10 @@
       const requested=Number(phaseValue);
       return book.phases[requested-1]?requested:(book.legacyPhases?.[requested]||1);
     }
-    function stripMarkup(image,width,height,label){
-      return `<div class="webtoon-strip" style="--strip-ratio:${width} / ${height}">
+    function stripMarkup(image,width,height,label,start=0,end=height){
+      const slice=start!==0||end!==height;
+      const windowStyle=slice?`;--slice-ratio:${width} / ${end-start};--slice-y:${-100*start/height}%`:'';
+      return `<div class="webtoon-strip${slice?' is-slice':''}" style="--strip-ratio:${width} / ${height}${windowStyle}">
         <span class="media-fallback" hidden><span>이미지를 불러올 수 없습니다</span></span>
         <img data-media-image data-src="${escapeHtml(image)}" width="${width}" height="${height}" alt="${escapeHtml(label)}" decoding="async" loading="lazy">
       </div>`;
@@ -3113,7 +3127,7 @@
     function pageMarkup(phase,label){
       if(phase.image||phase.strips){
         const strip=phase.strips
-          ?phase.strips.map(s=>stripMarkup(s.image,s.width,s.height,label+' · '+s.name)).join('')
+          ?phase.strips.map(s=>stripMarkup(s.image,s.width,s.height,label+' · '+(s.start||s.end!==s.height?s.scenes[0].name:s.name),s.start,s.end)).join('')
           :stripMarkup(phase.image,phase.width,phase.height,label);
         const anchors=(phase.scenes||[]).map(s=>
           `<span data-scene="${s.id}" aria-hidden="true" style="top:${(s.y*100/phase.height).toFixed(5)}%"></span>`
