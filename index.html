@@ -1316,8 +1316,10 @@
     #webtoon-phase { position:relative; margin-left:var(--rail); color:#fbf5ee; overflow:clip; }
     #webtoon-phase-title { position:absolute; margin:0; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
     .webtoon-page { background:#100f14; }
-    .webtoon-strip {
+    .webtoon-strip,.webtoon-pause {
       position:relative; max-width:min(580px,calc(100% - 2 * var(--gutter))); margin:0 auto;
+    }
+    .webtoon-strip {
       aspect-ratio:var(--strip-ratio); background:#121115;
     }
     .webtoon-page.has-margins { position:relative; }
@@ -2846,7 +2848,7 @@
     // 공개판 한 페이지에 들어가는 원본 WebP 번호. 장면 번호와 파일명은 그대로 둔다.
     const truthPageFiles=[
       [1], [2,3], [4], [5,6,7], [8,9], [10,11], [12,13],
-      [14,15], [15,16], [17], [18], [19], [20,21]
+      [14,15], [15,16], [17,18], [18,19], [20,21]
     ];
     function truthReaderRoute(legacyPage=1){
       // 예전 #truth 주소는 파일 번호를 썼다. 합쳐진 뒷부분도 그 파일의 첫 장면으로 연결한다.
@@ -2877,7 +2879,7 @@
       14:[memoryIn(12035),memoryOut(14387)],
       17:[memoryIn(115),memoryOut(4447)],
       18:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
-      19:[memoryIn(8267),memoryOut(9947)],
+      19:[memoryIn(7582),memoryOut(9203)],
       20:[memoryIn(0)],
       21:[memoryOut(135)]
     };
@@ -2910,21 +2912,29 @@
       return {id,y,name,cover,focus:'50% '+focusY+'%'};
     }
     function truthPages(files){
-      // 15번 파일의 캡슐 장면은 8쪽 끝에, 2040년부터는 9쪽에 표시한다.
-      const phoneStart=files[14].scenes.find(s=>s.id===41).y;
+      // 두 페이지에 걸친 파일은 각각 2040년 전화, 첫 무전 장면에서 나눈다.
+      const splitScene={15:41,18:50};
       return truthPageFiles.map(group=>{
         const page={name:files[group[0]-1].name,strips:[],height:0,scenes:[],margins:[]};
         // 장면과 양옆 여백 모두 이 페이지 안에서 앞선 그림의 높이만큼 내린다.
         for(const n of group){
           const strip=files[n-1];
-          const start=n===15&&n===group[0]?phoneStart:0;
-          const end=n===15&&n!==group[0]?phoneStart:strip.height;
+          const split=strip.scenes.find(s=>s.id===splitScene[n])?.y;
+          const start=n===group[0]?split??0:0;
+          const end=n===group[0]?strip.height:split??strip.height;
+          // 소현이 인사를 정한 뒤 남주가 먼저 말을 걸기 전까지의 여백.
+          const pause=n===19?108:0;
+          page.height+=pause;
           const scenes=strip.scenes.filter(s=>s.y>=start&&s.y<end);
           const offset=page.height-start;
           if(start)page.name=scenes[0].name;
-          page.strips.push({...strip,scenes,start,end});
+          page.strips.push({...strip,scenes,start,end,pause});
           page.scenes.push(...scenes.map(scene=>({...scene,y:offset+scene.y})));
-          for(const [y,color] of truthMargins[n]?.flat()||[])page.margins.push([offset+y,color]);
+          for(const [y,color] of truthMargins[n]?.flat()||[]){
+            // 파일 사이에 걸쳐진 전환은 유지하고, 다음 페이지의 회상은 제외한다.
+            if(y<start||(end<strip.height&&y>=end))continue;
+            page.margins.push([offset+y,color]);
+          }
           page.height+=end-start;
         }
         return page;
@@ -3077,10 +3087,10 @@
             truthScene(51, 7415, '횟집 농담과 빈 책상', 12),
             truthScene(52, 9172, '무슨 말부터 하지', 10),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/19.webp?v=319f9bc1f7', width:540, height:14110, name:'나를 기억하지 못해도', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/19.webp?v=bd7f11b197', width:540, height:13366, name:'나를 기억하지 못해도', scenes:[
             truthScene(53, 0, '어디서 뵌 적 있나요?', 10),
             truthScene(54, 3998, '연구실의 모니터', 13),
-            truthScene(55, 8267, '그때, 옥상', 15),
+            truthScene(55, 7582, '그 약속은 못 해', 15),
           ]},
           {image:'./assets/webtoons/academy-truth/final/20.webp?v=322efc4458', width:540, height:11619, name:'약속했던 프러포즈', scenes:[
             truthScene(56, 0, '옥상에서 건 내기', 12),
@@ -3127,7 +3137,11 @@
     function pageMarkup(phase,label){
       if(phase.image||phase.strips){
         const strip=phase.strips
-          ?phase.strips.map(s=>stripMarkup(s.image,s.width,s.height,label+' · '+(s.start||s.end!==s.height?s.scenes[0].name:s.name),s.start,s.end)).join('')
+          ?phase.strips.map(s=>{
+            const pause=s.pause?`<div class="webtoon-pause" aria-hidden="true" style="aspect-ratio:${s.width} / ${s.pause}"></div>`:'';
+            const title=s.start||s.end!==s.height?s.scenes[0].name:s.name;
+            return pause+stripMarkup(s.image,s.width,s.height,label+' · '+title,s.start,s.end);
+          }).join('')
           :stripMarkup(phase.image,phase.width,phase.height,label);
         const anchors=(phase.scenes||[]).map(s=>
           `<span data-scene="${s.id}" aria-hidden="true" style="top:${(s.y*100/phase.height).toFixed(5)}%"></span>`
@@ -3315,12 +3329,20 @@
       const truthLink=parts[0]==='world'&&parts[1]===truthBookKey;
       // 장면 번호가 없는 이전 공유 링크는 해당 판의 첫 파일을 기준으로 한 번만 변환한다.
       const version=url.searchParams.get('v');
-      const oldEdition=version==='9809022aba-19'||version==='2bc170d215-1';
+      const edition13=version==='50dbc7238c-13'||version==='fcb0a09d79-13';
+      const oldEdition=edition13||version==='9809022aba-19'||version==='2bc170d215-1';
       const oldPage=truthLink&&!parts[3]&&Number(parts[2])>truthPageFiles.length;
       if(legacyPrelude||legacyRoute||oldPage||(truthLink&&oldEdition&&!parts[3])){
         let file=legacyRoute?(parts[1]==='archive'?parts[2]:parts[1]):legacyPrelude?parts[1]:parts[2];
-        if(truthLink&&version!=='2bc170d215-1'&&file>=6&&file<=19)file=Number(file)+2;
-        const route=truthReaderRoute(file);
+        let route;
+        if(truthLink&&edition13){
+          const firstScene=[1,2,7,10,18,25,31,37,version==='50dbc7238c-13'?40:41,46,49,53,56];
+          route='#world/'+truthBookKey+'/1/'+(firstScene[Number(file)-1]||1);
+        }else{
+          if(truthLink&&!oldEdition&&Number(file)===13)file=20;
+          else if(truthLink&&version!=='2bc170d215-1'&&file>=6&&file<=19)file=Number(file)+2;
+          route=truthReaderRoute(file);
+        }
         if(legacyPrelude){url.searchParams.delete('entry');url.searchParams.delete('cue')}
         if(oldEdition)url.searchParams.delete('v');
         url.hash=route;
