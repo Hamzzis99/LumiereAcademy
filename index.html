@@ -1337,6 +1337,35 @@
     .webtoon-page.is-truth .webtoon-strip.is-slice img {
       position:absolute; transform:translateY(var(--slice-y));
     }
+    /* 회상 전환의 바탕은 양쪽 끝까지, 빛은 원고 너비 안에 그린다. */
+    .webtoon-memory {
+      position:relative; isolation:isolate; pointer-events:none;
+      background:linear-gradient(var(--fade-angle,180deg),#e7e6e2,#e6e5e1 5%,#d7d6d2 17%,#afb0b2 32%,#737985 48%,#414957 62%,#262c38 76%,#191c24 91%,#171a21);
+    }
+    .webtoon-memory::before {
+      content:""; position:absolute; inset:0;
+      background:radial-gradient(ellipse 72% 46% at 48% 48%,#fff8dc30,transparent 76%),
+                 radial-gradient(ellipse 33% 36% at 42% 50%,#ffd59c17,transparent 84%);
+    }
+    .webtoon-memory .webtoon-pause {
+      background:radial-gradient(ellipse 45% 3% at 50% 61%,#ffefd331,transparent 86%),
+                 radial-gradient(ellipse 21% 16% at 50% 61%,#ffe7b022,transparent 90%);
+    }
+    .webtoon-memory .webtoon-pause::after {
+      content:""; position:absolute; width:50%; left:25%; top:61%; height:1px;
+      background:linear-gradient(90deg,transparent,#fff2d724 20%,#fff7e796 50%,#fff2d724 80%,transparent);
+    }
+    .webtoon-memory svg {
+      position:absolute; left:50%; top:61%; width:4.2%; aspect-ratio:1; height:auto;
+      transform:translate(-50%,-50%); filter:drop-shadow(0 0 5px #fff3c8aa); color:#fff8e6; z-index:1;
+    }
+    .webtoon-memory.is-return { --fade-angle:0deg; }
+    .webtoon-memory.is-return .webtoon-pause { transform:scaleY(-1); }
+    .webtoon-memory.is-dark {
+      background:linear-gradient(var(--fade-angle,180deg),#000,#08090d 32%,#15171e 80%,#171a21);
+    }
+    .webtoon-memory.is-dark::before,.webtoon-memory.is-dark .webtoon-pause::after { display:none; }
+    .webtoon-memory.is-dark .webtoon-pause { background:none; }
     .webtoon-strip img[data-src] { visibility:hidden; }
     .webtoon-strip.is-unavailable img { display:none; }
     .webtoon-strip .media-fallback { position:absolute; inset:0; }
@@ -2877,27 +2906,30 @@
       return route+(index+1)+(stripIndex?'/'+strip.scenes[0].id:'');
     }
 
-    // 키는 540px WebP 파일 번호다. 02~04는 한 페이지에서 회상으로 들어갔다가 현재로 돌아온다.
     const truthPaper='#e7e6e2',truthNight='#171a21';
-    const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
-    const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
-    const truthMargins={
-      2: [memoryIn(10388)],
-      4: [memoryOut(5262)],
-      6: [memoryIn(1683),memoryOut(2718)],
-      7: [memoryIn(7970),memoryOut(11876)],
-      // 습격 장면은 검정 여백, 중간의 짧은 회상 두 컷은 원고의 회상색을 쓴다.
-      8: [[[5725,truthPaper],[5725,'#000']]],
-      9: [[[1192,'#000'],[1192,truthNight],[1883,truthNight],[1883,'#000'],
-           [1981,'#000'],[1981,truthNight],[2627,truthNight],[2627,'#000'],
-           [4370,'#000'],[4370,truthPaper]]],
-      12:[memoryIn(7282),memoryOut(8730)],
-      14:[memoryIn(12035),memoryOut(14387)],
-      17:[memoryIn(115),memoryOut(4447)],
-      18:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
-      19:[memoryIn(7582),memoryOut(9203)],
-      20:[memoryIn(0)],
-      21:[memoryOut(135)]
+    // 540px WebP별 [기존 전환 시작 행, 끝 행(제외), 새 높이, 연출].
+    // 파일 경계에 걸친 페이드는 앞 파일에서 한 번만 그린다. 검은 습격 장면은 잔광 없이 잇는다.
+    const truthTransitions={
+      2: [[10388,10469,213,'in']],
+      3: [[0,6,0,'trim']],
+      4: [[4501,4729,216,'out']],
+      6: [[1683,1770,183,'in'],[2717,2797,193,'out']],
+      7: [[7840,8057,214,'in'],[11876,11955,185,'out']],
+      8: [[5725,5725,0,'attack']],
+      9: [[1060,1192,134,'darkIn'],[1881,1980,88,'pause'],[2626,2725,111,'darkOut'],[4370,4370,0,'return']],
+      12:[[7282,7368,186,'in'],[8731,8812,185,'out']],
+      14:[[12035,12122,197,'in'],[14386,14430,204,'out']],
+      15:[[0,38,0,'trim']],
+      17:[[115,201,187,'in'],[4447,4528,194,'out']],
+      18:[[7561,7641,196,'in'],[9072,9180,186,'out']],
+      19:[[7479,7565,200,'in'],[9100,9180,200,'out']],
+      20:[[0,86,205,'in'],[11525,11619,223,'out']],
+      21:[[0,215,0,'trim']]
+    };
+    const truthColors={
+      in:[truthPaper,truthNight],out:[truthNight,truthPaper],
+      attack:[truthPaper,'#000'],return:['#000',truthPaper],
+      darkIn:['#000',truthNight],darkOut:[truthNight,'#000']
     };
     function pageMargins(stops,height){
       // 전환이 없는 페이지는 처음부터 끝까지 같은 종이색이다.
@@ -2928,30 +2960,40 @@
       return {id,y,name,cover,focus:'50% '+focusY+'%'};
     }
     function truthPages(files){
-      // 두 페이지에 걸친 파일은 각각 2040년 전화, 첫 무전 장면에서 나눈다.
       const splitScene={15:41,18:50};
       return truthPageFiles.map((group,index)=>{
         const page={name:files[group[0]-1].name,episode:truthEpisodes[index+1],strips:[],height:0,scenes:[],margins:[]};
-        // 장면과 양옆 여백 모두 이 페이지 안에서 앞선 그림의 높이만큼 내린다.
         for(const n of group){
           const strip=files[n-1];
           const split=strip.scenes.find(s=>s.id===splitScene[n])?.y;
           const start=n===group[0]?split??0:0;
           const end=n===group[0]?strip.height:split??strip.height;
-          // 소현이 인사를 정한 뒤 남주가 먼저 말을 걸기 전까지의 여백.
-          const pause=n===19?108:0;
-          page.height+=pause;
           const scenes=strip.scenes.filter(s=>s.y>=start&&s.y<end);
-          const offset=page.height-start;
           if(start)page.name=scenes[0].name;
-          page.strips.push({...strip,scenes,start,end,pause});
-          page.scenes.push(...scenes.map(scene=>({...scene,y:offset+scene.y})));
-          for(const [y,color] of truthMargins[n]?.flat()||[]){
-            // 파일 사이에 걸쳐진 전환은 유지하고, 다음 페이지의 회상은 제외한다.
-            if(y<start||(end<strip.height&&y>=end))continue;
-            page.margins.push([offset+y,color]);
+          // 원본 파일 단위의 예전 링크를 유지하고, 실제 화면은 그림과 전환을 순서대로 배치한다.
+          const parts=[];
+          page.strips.push({...strip,scenes,start,end,parts});
+          if(n===19){parts.push({type:'pause',height:108});page.height+=108}
+          let cursor=start;
+          function append(until,type,height){
+            // 각 조각이 차지한 실제 높이로 목차 좌표도 같이 계산한다.
+            for(const scene of scenes){
+              if(scene.y<cursor||scene.y>=until)continue;
+              const dy=(scene.y-cursor)*height/(until-cursor);
+              page.scenes.push({...scene,y:page.height+dy});
+            }
+            if(height)parts.push({type,height,start:cursor,end:until});
+            page.height+=height;
+            cursor=until;
           }
-          page.height+=end-start;
+          for(const [from,to,h,kind] of truthTransitions[n]||[]){
+            if(from<start||from>=end)continue;
+            append(from,'art',from-cursor);
+            const colors=truthColors[kind];
+            if(colors)page.margins.push([page.height,colors[0]],[page.height+h,colors[1]]);
+            append(to,kind,h);
+          }
+          append(end,'art',end-cursor);
         }
         return page;
       });
@@ -3027,10 +3069,10 @@
             truthScene(5, 4890, '그해 크리스마스', 20),
             truthScene(6, 10217, '집에 돌아오면', 10),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/04.webp?v=4d0c3a7186', width:540, height:12600, name:'소현의 거절과 그의 대답', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/04.webp?v=46bdc045d9', width:540, height:11987, name:'소현의 거절과 그의 대답', scenes:[
             truthScene(7, 0, '거울 앞에서', 18),
-            truthScene(8, 5905, '도움은 필요 없어', 8),
-            truthScene(9, 10620, '그래도 계속할 거야', 8),
+            truthScene(8, 5292, '도움은 필요 없어', 8),
+            truthScene(9, 10007, '그래도 계속할 거야', 8),
           ]},
           {image:'./assets/webtoons/academy-truth/final/05.webp?v=352a367c7e', width:540, height:6357, name:'한빛고의 영웅', scenes:[
             truthScene(10, 0, '그놈도 미웠다', 12),
@@ -3062,7 +3104,7 @@
             truthScene(26, 2774, '처음 맡은 집안일', 8),
             truthScene(27, 9820, '검과 방패', 4),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/11.webp?v=379c7e4000', width:540, height:15462, name:'새 정장과 약속', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/11.webp?v=72b00d5e73', width:540, height:15462, name:'새 정장과 약속', scenes:[
             truthScene(28, 0, '이 가족의 방패'),
             truthScene(29, 4250, '비상 상황!', 10),
             truthScene(30, 8940, '새 정장과 약속', 13),
@@ -3150,14 +3192,22 @@
         <img data-media-image data-src="${escapeHtml(image)}" width="${width}" height="${height}" alt="${escapeHtml(label)}" decoding="async" loading="lazy">
       </div>`;
     }
+    function truthStripMarkup(strip,label){
+      const title=strip.start||strip.end!==strip.height?strip.scenes[0].name:strip.name;
+      return strip.parts.map(({type,height,start,end})=>{
+        if(type==='art')return stripMarkup(strip.image,strip.width,strip.height,label+' · '+title,start,end);
+        const size=`aspect-ratio:${strip.width} / ${height}`;
+        if(type==='pause')return `<div class="webtoon-pause" aria-hidden="true" style="${size}"></div>`;
+        const reverse=type==='out'||type==='darkOut';
+        const dark=type==='darkIn'||type==='darkOut';
+        const star=dark?'':'<svg viewBox="0 0 40 40"><path fill="currentColor" d="M20 1Q21.5 19 36 20Q21.5 21 20 39Q18.5 21 4 20Q18.5 19 20 1Z"/></svg>';
+        return `<div class="webtoon-memory${reverse?' is-return':''}${dark?' is-dark':''}" aria-hidden="true"><div class="webtoon-pause" style="${size}">${star}</div></div>`;
+      }).join('');
+    }
     function pageMarkup(phase,label){
       if(phase.image||phase.strips){
         const strip=phase.strips
-          ?phase.strips.map(s=>{
-            const pause=s.pause?`<div class="webtoon-pause" aria-hidden="true" style="aspect-ratio:${s.width} / ${s.pause}"></div>`:'';
-            const title=s.start||s.end!==s.height?s.scenes[0].name:s.name;
-            return pause+stripMarkup(s.image,s.width,s.height,label+' · '+title,s.start,s.end);
-          }).join('')
+          ?phase.strips.map(strip=>truthStripMarkup(strip,label)).join('')
           :stripMarkup(phase.image,phase.width,phase.height,label);
         const anchors=(phase.scenes||[]).map(s=>
           `<span data-scene="${s.id}" aria-hidden="true" style="top:${(s.y*100/phase.height).toFixed(5)}%"></span>`
