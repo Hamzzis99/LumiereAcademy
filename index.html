@@ -1369,6 +1369,14 @@
     #reader-index .reader-page-link .chapter-title { color:#d5c8ba; font-weight:400; }
     #reader-index small { width:20px; font:15px Georgia,serif; opacity:.7; }
     #reader-index .reader-page-link { font-size:13px; color:var(--accent); padding-top:14px; padding-bottom:10px; }
+    #reader-index .reader-episode {
+      margin:18px 0 0; padding-top:8px; border-top:1px solid #ffe2bb36;
+      color:#fff6ea; font:600 18px/1.45 var(--serif); word-break:keep-all;
+    }
+    #reader-index .reader-episode a { font:inherit; gap:10px; padding-block:10px; }
+    #reader-index .reader-episode span { flex:none; font:14px Georgia,serif; color:var(--accent); letter-spacing:.09em; }
+    .webtoon-pagination .next-episode { gap:5px; word-break:keep-all; }
+    .webtoon-pagination .next-episode small { font:13px Georgia,serif; letter-spacing:.09em; color:var(--accent); }
     #reader-index a::after { content:"›"; margin-left:auto; font:20px Georgia,serif; }
     #reader-index a[aria-current],#reader-index a:hover { background:#f8d2b315; color:var(--accent); }
     @media(max-width:1240px) {
@@ -2850,6 +2858,14 @@
       [1], [2,3,4], [5,6,7], [8,9], [10,11], [12,13],
       [14,15], [15,16], [17,18], [18,19], [20,21]
     ];
+    // 표지와 아래 여백 324px은 02·10·12번 파일 상단 및 15번의 4911행부터 포함된다.
+    // 12번의 마지막 611행은 13번으로 넘겨 6쪽의 두 파일이 모두 WebP 높이 제한 안에 든다.
+    const truthEpisodes={
+      2:{number:1,title:'학교라는 이름의 감옥',subtitle:'이소현 18세 · 학교/가정 폭력'},
+      5:{number:2,title:'가족이라는 이름',subtitle:'이소현 18세 · 변호사가 된 계기'},
+      6:{number:3,title:'네가 없는 세상',subtitle:'이소현 26세 · 재난사태'},
+      8:{number:4,title:'이번에는 내가',subtitle:'이소현 32세 · 가상현실세계'}
+    };
     function truthReaderRoute(legacyPage=1){
       // 예전 #truth 주소는 파일 번호를 썼다. 합쳐진 뒷부분도 그 파일의 첫 장면으로 연결한다.
       const file=Number(legacyPage)===22?21:Number(legacyPage);
@@ -2866,7 +2882,7 @@
     const memoryIn=(y,length=86.4,mid=.58)=>[[y,truthPaper],[y+length*mid,'#55565c'],[y+length,truthNight]];
     const memoryOut=(y,length=81,mid=.47)=>[[y,truthNight],[y+length*mid,'#595959'],[y+length,truthPaper]];
     const truthMargins={
-      2: [memoryIn(10064)],
+      2: [memoryIn(10388)],
       4: [memoryOut(5262)],
       6: [memoryIn(1683),memoryOut(2718)],
       7: [memoryIn(7970),memoryOut(11876)],
@@ -2875,7 +2891,7 @@
       9: [[[1192,'#000'],[1192,truthNight],[1883,truthNight],[1883,'#000'],
            [1981,'#000'],[1981,truthNight],[2627,truthNight],[2627,'#000'],
            [4370,'#000'],[4370,truthPaper]]],
-      12:[memoryIn(6958),memoryOut(8406)],
+      12:[memoryIn(7282),memoryOut(8730)],
       14:[memoryIn(12035),memoryOut(14387)],
       17:[memoryIn(115),memoryOut(4447)],
       18:[memoryIn(7561,81,.60),memoryOut(9072,108,.45)],
@@ -2914,8 +2930,8 @@
     function truthPages(files){
       // 두 페이지에 걸친 파일은 각각 2040년 전화, 첫 무전 장면에서 나눈다.
       const splitScene={15:41,18:50};
-      return truthPageFiles.map(group=>{
-        const page={name:files[group[0]-1].name,strips:[],height:0,scenes:[],margins:[]};
+      return truthPageFiles.map((group,index)=>{
+        const page={name:files[group[0]-1].name,episode:truthEpisodes[index+1],strips:[],height:0,scenes:[],margins:[]};
         // 장면과 양옆 여백 모두 이 페이지 안에서 앞선 그림의 높이만큼 내린다.
         for(const n of group){
           const strip=files[n-1];
@@ -3002,9 +3018,9 @@
           {image:'./assets/webtoons/academy-truth/final/01.webp?v=6db59ee66f', width:540, height:7367, name:'프롤로그 · 너와 나의 이야기', scenes:[
             truthScene(1, 0, '너와 나의 이야기', 18),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/02.webp?v=af37bbc258', width:540, height:10145, name:'옆자리에 온 전학생', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/02.webp?v=2d4ba1f691', width:540, height:10469, name:'옆자리에 온 전학생', scenes:[
             truthScene(2, 0, '열여덟, 이소현', 14),
-            truthScene(3, 3620, '다가오는 발소리', 9),
+            truthScene(3, 3944, '다가오는 발소리', 9),
           ]},
           {image:'./assets/webtoons/academy-truth/final/03.webp?v=225995eb6d', width:540, height:13893, name:'진희주와 보호자', scenes:[
             truthScene(4, 0, '다시 만난 진희주', 9),
@@ -3041,35 +3057,35 @@
             truthScene(23, 8092, '눈 떠!', 10),
             truthScene(24, 11845, '구급차 안에서', 27),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/10.webp?v=a06bbbada2', width:540, height:14194, name:'병실에서 시작된 가족', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/10.webp?v=b65e2a6ff7', width:540, height:14518, name:'병실에서 시작된 가족', scenes:[
             truthScene(25, 0, '병실에서의 고백', 9),
-            truthScene(26, 2450, '처음 맡은 집안일', 8),
-            truthScene(27, 9496, '검과 방패', 4),
+            truthScene(26, 2774, '처음 맡은 집안일', 8),
+            truthScene(27, 9820, '검과 방패', 4),
           ]},
           {image:'./assets/webtoons/academy-truth/final/11.webp?v=379c7e4000', width:540, height:15462, name:'새 정장과 약속', scenes:[
             truthScene(28, 0, '이 가족의 방패'),
             truthScene(29, 4250, '비상 상황!', 10),
             truthScene(30, 8940, '새 정장과 약속', 13),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/12.webp?v=60e1b78289', width:540, height:16365, name:'생방송에서 남긴 소원', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/12.webp?v=118623f9fb', width:540, height:16078, name:'생방송에서 남긴 소원', scenes:[
             truthScene(31, 0, '유리에게 온 전화', 10),
-            truthScene(32, 4415, '긴급 기자회견', 15),
-            truthScene(33, 13173, '마지막 부탁', 23),
+            truthScene(32, 4739, '긴급 기자회견', 15),
+            truthScene(33, 13497, '마지막 부탁', 23),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/13.webp?v=09dd652c65', width:540, height:12583, name:'소현의 눈물과 법정의 반격', scenes:[
-            truthScene(34, 0, '타지 말라고!', 12),
-            truthScene(35, 4060, '변호사가 된 소현', 3),
-            truthScene(36, 6916, '공개 재판', 9),
+          {image:'./assets/webtoons/academy-truth/final/13.webp?v=66b1baedaa', width:540, height:13194, name:'소현의 눈물과 법정의 반격', scenes:[
+            truthScene(34, 611, '타지 말라고!', 12),
+            truthScene(35, 4671, '변호사가 된 소현', 3),
+            truthScene(36, 7527, '공개 재판', 9),
           ]},
           {image:'./assets/webtoons/academy-truth/final/14.webp?v=906af76281', width:540, height:14430, name:'그들이 숨긴 진실', scenes:[
             truthScene(37, 0, '면역자의 고백', 13),
             truthScene(38, 5340, '내기는 내가 졌어', 23),
             truthScene(39, 8317, '비공개 보고서', 14),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/15.webp?v=8dd9625e03', width:540, height:13573, name:'잠든 사람과 걸려 온 전화', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/15.webp?v=d5a4da9c90', width:540, height:13897, name:'잠든 사람과 걸려 온 전화', scenes:[
             truthScene(40, 0, '깨어나지 않는 너', 22),
             truthScene(41, 4911, '2040년, 김수현의 전화', 15),
-            truthScene(42, 10877, '다시 만날 수 있다면', 16),
+            truthScene(42, 11201, '다시 만날 수 있다면', 16),
           ]},
           {image:'./assets/webtoons/academy-truth/final/16.webp?v=8604f120a6', width:540, height:13947, name:'김수현의 고백과 소현의 결심', scenes:[
             truthScene(43, 0, '뭐가 목적인 거죠?', 15),
@@ -3179,7 +3195,9 @@
         const heading=`<a href="${route+page}" class="${detailed?'reader-page-link':''}"${active}><span>${page}페이지</span>${title}</a>`;
         const links=(phase.scenes||[]).map(s=>`<a href="${route+page}/${s.id}" data-to-scene="${s.id}">
           <small>${pageDigits(s.id)}</small><img src="${s.cover}" loading="lazy" decoding="async" alt=""${phase.image||phase.strips?` style="object-position:${s.focus}"`:''}>${escapeHtml(s.name)}</a>`).join('');
-        return heading+links;
+        const ep=phase.episode;
+        const section=ep?`<h3 class="reader-episode"><a href="${route+page}"><span>EP. ${pageDigits(ep.number)}</span>${escapeHtml(ep.title)}</a></h3>`:'';
+        return section+heading+links;
       }).join('');
     }
     function renderWebtoonPhase(bookKey,book,phaseValue){
@@ -3188,14 +3206,18 @@
       if(phaseValue&&String(phaseNumber)!==phaseValue)history.replaceState(history.state,'',route+phaseNumber);
       if(book===currentWebtoon&&phaseNumber===currentWebtoonPhase)return false;
       const phase=book.phases[phaseNumber-1];
-      const label=book.title+' · '+phaseNumber+'페이지';
+      const ep=phase.episode,next=book.phases[phaseNumber]?.episode;
+      const label=book.title+' · '+phaseNumber+'페이지'+(ep?' · '+ep.number+'부 '+ep.title+' · '+ep.subtitle:'');
+      const nextLink=next
+        ?`<a class="next-episode" href="${route}${phaseNumber+1}"><small>EP. ${pageDigits(next.number)}</small>${escapeHtml(next.title)}</a>`
+        :`<a href="${route}${phaseNumber+1}">다음 페이지</a>`;
       renderReaderIndex(bookKey,book,phaseNumber);
       webtoonPhasePanel.innerHTML=`
         <h3 id="webtoon-phase-title" tabindex="-1">${escapeHtml(label)}</h3>
         <div class="webtoon-page">${pageMarkup(phase,label)}</div>
         <nav class="webtoon-pagination" aria-label="웹툰 페이지 이동">
           ${phaseNumber>1?`<a href="${route}${phaseNumber-1}">이전 페이지</a>`:'<button type="button" disabled>이전 페이지</button>'}
-          ${phaseNumber<book.phases.length?`<a href="${route}${phaseNumber+1}">다음 페이지</a>`:
+          ${phaseNumber<book.phases.length?nextLink:
             `<button type="button" class="webtoon-end-button" data-webtoon-recommendations="${bookKey}" aria-haspopup="dialog">마지막 페이지입니다<small>다른 웹툰 보기 →</small></button>`}
         </nav>`;
       readerPage=webtoonPhasePanel.querySelector('.webtoon-page');
