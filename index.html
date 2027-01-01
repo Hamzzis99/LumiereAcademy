@@ -2887,13 +2887,14 @@
       [1], [2,3,4], [5,6,7], [8,9], [10,11], [12,13],
       [14,15], [15,16], [17,18], [18,19], [20,21]
     ];
-    // 표지와 아래 여백 324px은 02·10·12번 파일 상단 및 15번의 4911행부터 포함된다.
+    // 표지와 아래 여백 324px은 02·10·12·20번 파일 상단 및 15번의 4911행부터 포함된다.
     // 12번의 마지막 611행은 13번으로 넘겨 6쪽의 두 파일이 모두 WebP 높이 제한 안에 든다.
     const truthEpisodes={
       2:{number:1,title:'학교라는 이름의 감옥',subtitle:'이소현 18세 · 학교/가정 폭력'},
       5:{number:2,title:'가족이라는 이름',subtitle:'이소현 18세 · 변호사가 된 계기'},
       6:{number:3,title:'네가 없는 세상',subtitle:'이소현 26세 · 재난사태'},
-      8:{number:4,title:'이번에는 내가',subtitle:'이소현 32세 · 가상현실세계'}
+      8:{number:4,title:'이번에는 내가',subtitle:'이소현 32세 · 가상현실세계'},
+      11:{number:5,title:'루미에르 아카데미'}
     };
     function truthReaderRoute(legacyPage=1){
       // 예전 #truth 주소는 파일 번호를 썼다. 합쳐진 뒷부분도 그 파일의 첫 장면으로 연결한다.
@@ -2923,7 +2924,7 @@
       17:[[115,201,187,'in'],[4447,4528,194,'out']],
       18:[[7561,7641,196,'in'],[9072,9180,186,'out']],
       19:[[7479,7565,200,'in'],[9100,9180,200,'out']],
-      20:[[0,86,205,'in'],[11525,11619,223,'out']],
+      20:[[324,410,205,'in'],[11849,11943,223,'out']],
       21:[[0,215,0,'trim']]
     };
     const truthColors={
@@ -3150,10 +3151,10 @@
             truthScene(54, 3998, '연구실의 모니터', 13),
             truthScene(55, 7582, '그 약속은 못 해', 15),
           ]},
-          {image:'./assets/webtoons/academy-truth/final/20.webp?v=322efc4458', width:540, height:11619, name:'약속했던 프러포즈', scenes:[
+          {image:'./assets/webtoons/academy-truth/final/20.webp?v=443c8025df', width:540, height:11943, name:'약속했던 프러포즈', scenes:[
             truthScene(56, 0, '옥상에서 건 내기', 12),
-            truthScene(57, 4210, '결혼하자, 이소현', 14),
-            truthScene(58, 8530, '준비해 온 한 장', 50),
+            truthScene(57, 4534, '결혼하자, 이소현', 14),
+            truthScene(58, 8854, '준비해 온 한 장', 50),
           ]},
           {image:'./assets/webtoons/academy-truth/final/21.webp?v=b274fad8e6', width:540, height:9307, name:'언덕에서 다시', scenes:[
             truthScene(59, 0, '벌써 53번째입니다', 50),
@@ -3257,7 +3258,7 @@
       if(book===currentWebtoon&&phaseNumber===currentWebtoonPhase)return false;
       const phase=book.phases[phaseNumber-1];
       const ep=phase.episode,next=book.phases[phaseNumber]?.episode;
-      const label=book.title+' · '+phaseNumber+'페이지'+(ep?' · '+ep.number+'부 '+ep.title+' · '+ep.subtitle:'');
+      const label=book.title+' · '+phaseNumber+'페이지'+(ep?' · '+ep.number+'부 '+ep.title+(ep.subtitle?' · '+ep.subtitle:''):'');
       const nextLink=next
         ?`<a class="next-episode" href="${route}${phaseNumber+1}"><small>EP. ${pageDigits(next.number)}</small>${escapeHtml(next.title)}</a>`
         :`<a href="${route}${phaseNumber+1}">다음 페이지</a>`;
