@@ -2381,7 +2381,6 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "15위",
-        "combatGrade": "B",
         "age": 20,
         "subtitle": "장난스러운 질문으로 속을 떠보는 학생",
         "description": "검은 머리를 양갈래로 묶은 실비아파의 학생. 누구에게나 스스럼없이 말을 걸고, 상대가 어떻게 받아치느냐에 따라 장난의 수위를 조절한다.",
@@ -2399,7 +2398,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "꼴등",
-        "combatGrade": "S",
+        "combatGrade": "A",
         "age": 20,
         "subtitle": "사람들의 시선을 피하는 쌍검의 달인",
         "description": "헝클어진 긴 흑발과 짙은 다크서클이 눈에 띄는 알프레도파의 학생. 대화할 때는 시선을 피하고 혼잣말처럼 작게 중얼거린다.",
@@ -2471,6 +2470,7 @@
         "group": "staff",
         "role": "검술 교수",
         "rank": null,
+        "combatGrade": "A",
         "age": 32,
         "subtitle": "혹독한 훈련 뒤에 숨은 세심함",
         "description": "붉은 긴 머리를 높게 묶은 호탕한 검술 교수. 큰 목소리로 학생들을 이끌고, 훈련이 힘들다는 불평에는 훈련을 더 시킨다.",
@@ -2488,6 +2488,7 @@
         "group": "staff",
         "role": "마법 교수",
         "rank": null,
+        "combatGrade": "S",
         "age": 32,
         "subtitle": "지식과 위계를 중시하는 엄격한 교수",
         "description": "은회색 단발과 붉은 눈, 검은 드레스풍 교수복이 돋보이는 마법 교수. 냉정하고 우아하며 자신의 지식에 강한 자부심을 갖고 있다.",
@@ -2556,6 +2557,7 @@
         "group": "royal",
         "role": "왕녀",
         "rank": null,
+        "combatGrade": "E",
         "age": 23,
         "subtitle": "책임과 자유 사이에서 세상을 향해",
         "description": "레온하트의 왕녀로 벨루아의 율리안 왕자와 혼인했다. 정치와 외교 경험이 풍부하고 백성들의 사정에도 밝다. 강압은 보복을 부른다고 믿어 양국이 함께 받아들일 조건을 찾는다.",
@@ -2590,6 +2592,7 @@
         "group": "royal",
         "role": "국왕",
         "rank": null,
+        "combatGrade": "C",
         "age": 57,
         "subtitle": "세력의 균형으로 지키는 평화",
         "description": "소피아와 에드먼드의 아버지이자 국왕. 온건한 태도로 정세를 바라보며 여러 세력의 대립과 균형이 평화를 지킨다고 믿는다.",
@@ -2607,6 +2610,7 @@
         "group": "royal",
         "role": "벨루아 왕국 왕자",
         "rank": null,
+        "combatGrade": "B",
         "age": 27,
         "subtitle": "다정한 말투 뒤에 숨은 계산",
         "description": "벨루아의 왕자이자 소피아의 남편. 정치와 외교에 탁월하며, 다정한 말투와 능숙한 연기로 자신의 속내를 감춘다.",
@@ -2624,6 +2628,7 @@
         "group": "labyrinth",
         "role": "흑요 모험단 단장",
         "rank": null,
+        "combatGrade": "S",
         "age": 28,
         "subtitle": "명성과 실적을 자부하는 모험단장",
         "description": "흑요 모험단을 이끄는 마검사이자 엘레나의 연인. 한때는 모험 자체를 사랑했지만, 최강의 모험가로 이름을 떨치면서 오만하고 과묵해졌다.",
@@ -2641,6 +2646,7 @@
         "group": "labyrinth",
         "role": "흑요 모험단 마법사",
         "rank": null,
+        "combatGrade": "A",
         "age": 28,
         "subtitle": "헌신과 자기 존중 사이의 선택",
         "description": "긴 자줏빛 머리와 보라색 눈을 가진 흑요 모험단의 마법사. 차분하고 다정하며 부드러운 반말을 쓴다.",
@@ -2658,6 +2664,7 @@
         "group": "labyrinth",
         "role": "흑요 모험단 서포터",
         "rank": null,
+        "combatGrade": "B",
         "age": 22,
         "subtitle": "눈치를 살피는 서투른 서포터",
         "description": "은회색의 긴 머리와 처진 눈매가 인상적인 흑요 모험단의 서포터. 덜렁거리는 성격에 주변 사람들의 표정을 자주 살핀다.",
@@ -2669,17 +2676,18 @@
         ]
       }
     ];
+    const extraGradeRanges={'학생':'D~A','일반인':'F~E','기사':'D~S','모험가':'B~A','귀족':'미정'};
     const extraCharacters=[
-      {id:21,name:'아카데미 남학생'},
-      {id:22,name:'아카데미 여학생'},
-      {id:23,name:'남자 평민'},
-      {id:24,name:'여자 평민'},
-      {id:25,name:'남자아이'},
-      {id:26,name:'여자아이'},
-      {id:27,name:'기사'},
-      {id:28,name:'여자 귀족'},
-      {id:29,name:'남자 귀족'},
-      {id:30,name:'모험가'}
+      {id:21,name:'아카데미 남학생',gradeRange:extraGradeRanges['학생']},
+      {id:22,name:'아카데미 여학생',gradeRange:extraGradeRanges['학생']},
+      {id:23,name:'남자 평민',gradeRange:extraGradeRanges['일반인']},
+      {id:24,name:'여자 평민',gradeRange:extraGradeRanges['일반인']},
+      {id:25,name:'남자아이',gradeRange:extraGradeRanges['일반인']},
+      {id:26,name:'여자아이',gradeRange:extraGradeRanges['일반인']},
+      {id:27,name:'기사',gradeRange:extraGradeRanges['기사']},
+      {id:28,name:'여자 귀족',gradeRange:extraGradeRanges['귀족']},
+      {id:29,name:'남자 귀족',gradeRange:extraGradeRanges['귀족']},
+      {id:30,name:'모험가',gradeRange:extraGradeRanges['모험가']}
     ];
     // Part 2 records use part:'continent' and group:'royal', 'labyrinth', or 'sins'; keep each id unique.
     const characterImageFolders={
@@ -2823,9 +2831,13 @@
       return Number.isInteger(character.age)&&character.age>0?character.age+'세':typeof character.age==='string'&&character.age.trim()?character.age.trim():'미정';
     }
     function characterGradeBadge(character){
-      if(character.group!=='student'||!character.combatGrade)return '';
-      const grade=escapeHtml(character.combatGrade);
-      return `<span class="character-grade" style="--grade-color:var(--${grade.toLowerCase()})">전투 등급 <b>${grade}</b></span>`;
+      const rawGrade=String(character?.combatGrade||character?.gradeRange||'').trim();
+      if(!rawGrade)return '';
+      const grade=escapeHtml(rawGrade);
+      const gradeKey=(rawGrade.match(/^[FEDCBAS]/i)||[])[0]?.toLowerCase();
+      const color=gradeKey?`var(--${gradeKey})`:'var(--soft)';
+      const label=character?.gradeRange?'전투 등급 범위':'전투 등급';
+      return `<span class="character-grade" style="--grade-color:${color}">${label} <b>${grade}</b></span>`;
     }
     function characterFacts(character){
       const category=characterFilters(character.part).find(item=>item.key===character.group)?.label||'';
@@ -2929,9 +2941,10 @@
         const cards=visible.map(({id,name})=>{
           const base=characterImageBase('extras',id);
           const portrait=base?base+'/0.webp':'';
+          const extra=extraCharacters.find(item=>item.id===id);
           return `<article data-extra-person="${id}">
             <div class="character-card-image">${mediaMarkup(portrait,name+' 인물 사진',name,'인물 사진 준비 중','50% 30%')}</div>
-            <div class="character-card-caption"><h3 class="character-card-title"><span class="name">${escapeHtml(name)}</span></h3></div>
+            <div class="character-card-caption"><h3 class="character-card-title"><span class="name">${escapeHtml(name)}</span>${characterGradeBadge(extra)}</h3></div>
           </article>`;
         }).join('');
         roster.innerHTML=`<section class="character-group" aria-labelledby="character-group-extras">
