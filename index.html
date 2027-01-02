@@ -377,15 +377,23 @@
     .spoiler-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}.spoiler-actions .button{justify-content:center;min-width:0;min-height:48px;padding:12px;font-size:15px;border-radius:6px}
     @keyframes spoiler-notice-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:400px){.spoiler-dialog{padding:28px 22px 22px}.spoiler-dialog h2{font-size:23px}.spoiler-dialog p{font-size:13px}}
+    #academy-truth-warning[open]{display:flex;flex-direction:column}
+    #academy-truth-warning-copy{display:grid;gap:14px;overflow-y:auto;overscroll-behavior:contain}
     #academy-truth-warning-copy p{line-height:1.7;text-wrap:balance}
-    #academy-truth-warning-copy .truth-recommendation{margin:16px 0;color:var(--gold);font-size:clamp(15px,1.6vw,18px)}
+    #academy-truth-warning-copy .truth-recommendation{color:var(--gold);font-size:clamp(15px,1.6vw,18px)}
     #academy-truth-warning-copy .truth-data{font-size:clamp(12px,1.2vw,14px)}
-    @media(max-height:490px){
+    @media(max-height:600px),(min-width:1024px) and (max-height:650px){
       #academy-truth-warning{max-height:calc(100svh - 20px);padding-block:16px}
       #academy-truth-warning .spoiler-mark{display:none}
       #academy-truth-warning h2{font-size:22px;margin-bottom:8px}
-      #academy-truth-warning-copy .truth-recommendation{margin:10px 0}
+      #academy-truth-warning-copy{gap:10px}
       #academy-truth-warning .spoiler-actions{margin-top:14px}
+    }
+    @media(max-height:450px),(min-width:1024px) and (max-height:500px){
+      #academy-truth-warning{width:min(720px,calc(100% - 24px));padding:12px 16px}
+      #academy-truth-warning-copy{gap:8px}
+      #academy-truth-warning-copy p{line-height:1.5}
+      #academy-truth-warning-copy br{display:none}
     }
     @media(prefers-reduced-motion:reduce){.spoiler-dialog[open]{animation:none}}
     @media(max-width:600px){.hero-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;max-width:360px}.hero-actions .button{min-width:0;padding-inline:8px;white-space:nowrap}}
@@ -658,6 +666,12 @@
 
 
     .character-detail-cr{display:inline-block;margin-left:12px;padding:0 6px;border:1px solid rgba(211,183,121,.25);font-size:10px;letter-spacing:0;white-space:nowrap}
+    .character-grade{
+      display:inline-block;margin-left:10px;padding:0 7px;white-space:nowrap;letter-spacing:0;
+      color:var(--grade-color);font-size:clamp(11px,1vw,13px);font-weight:500;line-height:1.7;
+      border:1px solid color-mix(in srgb,currentColor 38%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);
+    }
+    .character-grade b{margin-left:2px;font:700 1.3em/1 var(--english)}
     .character-dialog-tools{position:sticky;top:0;height:0;z-index:5}
 
     .gateway-status{bottom:17%;display:flex;flex-direction:column;align-items:center;gap:9px;margin:0;padding:0 24px;letter-spacing:.12em;text-shadow:0 2px 20px rgba(3,10,18,.85)}
@@ -890,12 +904,14 @@
       border:1px solid var(--filigree);border-radius:6px;
       word-break:keep-all;
     }
+    #lumiere-combat-ranks .lc-panel,.character-grade {
+      --f:#9eaec8;--e:#78b6fb;--d:#51dded;--c:#6ae4b2;--b:#f4d474;--a:#ffa170;--s:#fa7989;
+    }
     #lumiere-combat-ranks .lc-panel {
       --bar:21px;
       --rank-count:7;
       --slot:calc(100% / var(--rank-count));
       --offset:calc(4.5 * var(--slot));
-      --f:#9eaec8;--e:#78b6fb;--d:#51dded;--c:#6ae4b2;--b:#f4d474;--a:#ffa170;--s:#fa7989;
       --gem:var(--b);
       --rainbow:linear-gradient(90deg,var(--f) calc(var(--slot) / 2),var(--e),var(--d),var(--c),var(--b),var(--a),var(--s) calc(100% - var(--slot) / 2));
       user-select:none;-webkit-user-select:none;
@@ -1555,8 +1571,10 @@
     <div class="spoiler-mark" aria-hidden="true">!</div>
     <h2 id="academy-truth-warning-title">경고</h2>
     <div id="academy-truth-warning-copy">
-      <p>이소현 외전은 줄거리가 복잡합니다.<br>본편 진행에 꼭 필요한 내용은 없습니다.</p>
-      <p class="truth-recommendation"><strong>가급적 이 웹툰은 건너뛰고<br>본편을 플레이하시길 권장합니다.</strong></p>
+      <p>이소현 외전은 앞으로 추후 만들 <br>방대한 세계관에 대한 웹툰이므로 <br>줄거리가 상당히 복잡합니다.</p>
+      <p>웹툰을 읽지 않는다 하더라도 <br>본편 진행에 꼭 필요한 내용은 없습니다.</p>
+      <p>엔딩을 보았다거나 <br>군상극 구조를 좋아하는 게 아닌이상</p>
+      <p class="truth-recommendation"><strong>가급적 이 웹툰은 건너뛰고 <br>본편을 플레이하시길 권장합니다.</strong></p>
       <p class="truth-data">전체 열람 시 데이터 약 90MB를 사용합니다.</p>
     </div>
     <div class="spoiler-actions">
@@ -2291,6 +2309,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "80위",
+        "combatGrade": "D",
         "age": 20,
         "subtitle": "밝은 미소 뒤에 감춘 불안",
         "description": "분홍빛 긴 머리와 분홍 눈이 돋보이는 학생. 밝고 붙임성 있는 태도로 사람들에게 먼저 다가간다.",
@@ -2308,6 +2327,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "47위",
+        "combatGrade": "C",
         "age": 20,
         "subtitle": "나른한 눈빛 속 단순한 해답",
         "description": "푸른 긴 머리를 양갈래로 땋은 과묵한 학생. 늘 졸린 눈을 하고 있으며, 귀찮은 일과 복잡한 생각을 피한다.",
@@ -2325,6 +2345,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "18위",
+        "combatGrade": "B",
         "age": 20,
         "subtitle": "미소로 복종을 요구하는 파벌의 수장",
         "description": "금발 긴 머리와 붉은 눈, 성숙한 인상이 돋보이는 발렌티스 공작가의 영애이자 실비아파의 수장. 나긋한 명령조와 여유로운 미소에 경멸과 위협을 담는다.",
@@ -2342,6 +2363,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "2위",
+        "combatGrade": "A",
         "age": 20,
         "subtitle": "귀족의 품위 뒤에 품은 자유",
         "description": "은빛 긴 머리와 푸른 눈, 리본이 돋보이는 명문 귀족 영애. 자존심이 강하고 품위를 중시하며 툴툴대는 반말로 속마음을 감춘다.",
@@ -2359,6 +2381,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "15위",
+        "combatGrade": "B",
         "age": 20,
         "subtitle": "장난스러운 질문으로 속을 떠보는 학생",
         "description": "검은 머리를 양갈래로 묶은 실비아파의 학생. 누구에게나 스스럼없이 말을 걸고, 상대가 어떻게 받아치느냐에 따라 장난의 수위를 조절한다.",
@@ -2376,6 +2399,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "꼴등",
+        "combatGrade": "S",
         "age": 20,
         "subtitle": "사람들의 시선을 피하는 쌍검의 달인",
         "description": "헝클어진 긴 흑발과 짙은 다크서클이 눈에 띄는 알프레도파의 학생. 대화할 때는 시선을 피하고 혼잣말처럼 작게 중얼거린다.",
@@ -2393,6 +2417,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "5위",
+        "combatGrade": "B",
         "age": 20,
         "subtitle": "가문의 이름으로 지키는 권위",
         "description": "금발과 단정한 차림이 돋보이는 장신의 아르젠트 공작가 후계자. 체면과 자존심을 중시하며 낮은 신분이나 실력을 가진 이를 깔본다.",
@@ -2410,6 +2435,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "45위",
+        "combatGrade": "C",
         "age": 20,
         "subtitle": "장난스럽지만 선은 분명하게",
         "description": "흑발과 푸른 눈을 가진 유쾌하고 사교적인 학생. 단순하고 장난기가 많으며 친구처럼 편하게 말을 건네고 과장된 반응으로 웃음을 만든다.",
@@ -2427,6 +2453,7 @@
         "group": "student",
         "role": "아카데미 학생",
         "rank": "1위",
+        "combatGrade": "S",
         "age": 20,
         "subtitle": "굴복을 모르는 절대적인 자존심",
         "description": "흑발과 검은 눈, 차가운 무표정이 인상적인 랭킹 1위 학생. 과묵하고 냉혹하며 타인의 명령이나 간섭을 받아들이지 않는다.",
@@ -2795,6 +2822,11 @@
     function characterAge(character){
       return Number.isInteger(character.age)&&character.age>0?character.age+'세':typeof character.age==='string'&&character.age.trim()?character.age.trim():'미정';
     }
+    function characterGradeBadge(character){
+      if(character.group!=='student'||!character.combatGrade)return '';
+      const grade=escapeHtml(character.combatGrade);
+      return `<span class="character-grade" style="--grade-color:var(--${grade.toLowerCase()})">전투 등급 <b>${grade}</b></span>`;
+    }
     function characterFacts(character){
       const category=characterFilters(character.part).find(item=>item.key===character.group)?.label||'';
       const affiliation=(character.part==='academy'?'루미에르 아카데미':'레온하트 대륙')+(category?' · '+category:'');
@@ -2911,7 +2943,7 @@
       roster.innerHTML=characterGroups.map(group=>{
         const members=visible.filter(character=>character.part===group.part&&character.group===group.key);
         if(!members.length)return '';
-        return `<section class="character-group" aria-labelledby="character-group-${group.key}"><div class="character-group-heading"><h2 class="character-group-label" id="character-group-${group.key}">${escapeHtml(group.label)}</h2><span class="character-group-count">${String(members.length).padStart(2,'0')}명</span></div><div class="character-card-grid">${members.map(item=>`<button type="button" class="character-card" data-person="${item.id}" aria-haspopup="dialog" aria-controls="character-dialog" aria-expanded="false" aria-label="${escapeHtml(item.name)}, 나이 ${escapeHtml(characterAge(item))}, ${escapeHtml(item.role)} — 인물 기록 보기"><span class="character-card-image">${mediaMarkup(characterMedia[item.id]?.portrait,item.name+' 인물 사진',item.name,'인물 사진 준비 중',characterMedia[item.id]?.position)}</span><span class="character-card-caption"><span class="character-card-title"><strong class="name">${escapeHtml(item.name)}</strong><span class="character-card-age">${escapeHtml(characterAge(item))}</span></span><small class="character-card-role">${escapeHtml(item.role)}</small><span class="character-card-open">인물 기록 →</span></span></button>`).join('')}</div></section>`;
+        return `<section class="character-group" aria-labelledby="character-group-${group.key}"><div class="character-group-heading"><h2 class="character-group-label" id="character-group-${group.key}">${escapeHtml(group.label)}</h2><span class="character-group-count">${String(members.length).padStart(2,'0')}명</span></div><div class="character-card-grid">${members.map(item=>`<button type="button" class="character-card" data-person="${item.id}" aria-haspopup="dialog" aria-controls="character-dialog" aria-expanded="false" aria-label="${escapeHtml(item.name)}, 나이 ${escapeHtml(characterAge(item))}, ${escapeHtml(item.role)}${item.combatGrade?', 전투 등급 '+escapeHtml(item.combatGrade):''} — 인물 기록 보기"><span class="character-card-image">${mediaMarkup(characterMedia[item.id]?.portrait,item.name+' 인물 사진',item.name,'인물 사진 준비 중',characterMedia[item.id]?.position)}</span><span class="character-card-caption"><span class="character-card-title"><strong class="name">${escapeHtml(item.name)}</strong><span class="character-card-age">${escapeHtml(characterAge(item))}</span></span><small class="character-card-role">${escapeHtml(item.role)}${characterGradeBadge(item)}</small><span class="character-card-open">인물 기록 →</span></span></button>`).join('')}</div></section>`;
       }).join('');
       updateCharacterCards();refreshMedia();animateCharacterGroup(groupChanged);
     }
@@ -2934,7 +2966,7 @@
       if(!profile)return;
       const group=characterGroups.find(item=>item.part===character.part&&item.key===character.group);
       const scenes=scenesFor(character);
-      profile.innerHTML=`<p class="character-detail-affiliation">${escapeHtml(group?.label||'인물')}${character.group==='student'&&character.rank?`<span class="character-detail-cr">학급 ${escapeHtml(character.rank)}</span>`:''}</p><h2 id="character-detail-title">${escapeHtml(character.name)}</h2><p class="character-detail-subtitle">${escapeHtml(character.subtitle)}</p><dl class="profile-facts"><div><dt>나이</dt><dd>${escapeHtml(characterAge(character))}</dd></div><div><dt>직업 · 직책</dt><dd>${escapeHtml(character.role)}</dd></div></dl><div class="character-scene-heading"><h3>순간의 기록</h3><span>${scenes.length}개 장면</span></div><div class="character-scene-options" role="group" aria-label="상황 선택">${scenes.map((scene,index)=>`<button class="character-scene-option" type="button" data-character-scene="${index}" aria-pressed="${index===characterSceneIndex}" aria-label="${escapeHtml(scene.label)} 이미지"><small>${String(index+1).padStart(2,'0')}</small><span>${escapeHtml(scene.label)}</span></button>`).join('')}</div><p class="character-scene-hint">상황을 선택하거나 좌우 화살표로 넘겨 보세요.</p><details class="character-story"><summary>인물 소개</summary><p>${escapeHtml(character.description)}</p><p>${escapeHtml(character.note)}</p><div class="profile-tags">${character.tags.map(tag=>`<span>${escapeHtml(tag)}</span>`).join('')}</div></details>`;
+      profile.innerHTML=`<p class="character-detail-affiliation">${escapeHtml(group?.label||'인물')}${character.group==='student'&&character.rank?`<span class="character-detail-cr">학급 ${escapeHtml(character.rank)}</span>`:''}${characterGradeBadge(character)}</p><h2 id="character-detail-title">${escapeHtml(character.name)}</h2><p class="character-detail-subtitle">${escapeHtml(character.subtitle)}</p><dl class="profile-facts"><div><dt>나이</dt><dd>${escapeHtml(characterAge(character))}</dd></div><div><dt>직업 · 직책</dt><dd>${escapeHtml(character.role)}</dd></div></dl><div class="character-scene-heading"><h3>순간의 기록</h3><span>${scenes.length}개 장면</span></div><div class="character-scene-options" role="group" aria-label="상황 선택">${scenes.map((scene,index)=>`<button class="character-scene-option" type="button" data-character-scene="${index}" aria-pressed="${index===characterSceneIndex}" aria-label="${escapeHtml(scene.label)} 이미지"><small>${String(index+1).padStart(2,'0')}</small><span>${escapeHtml(scene.label)}</span></button>`).join('')}</div><p class="character-scene-hint">상황을 선택하거나 좌우 화살표로 넘겨 보세요.</p><details class="character-story"><summary>인물 소개</summary><p>${escapeHtml(character.description)}</p><p>${escapeHtml(character.note)}</p><div class="profile-tags">${character.tags.map(tag=>`<span>${escapeHtml(tag)}</span>`).join('')}</div></details>`;
     }
     function syncCharacterDetail(){
       if(!(characterDialog instanceof HTMLDialogElement))return;
