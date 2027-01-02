@@ -377,6 +377,16 @@
     .spoiler-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}.spoiler-actions .button{justify-content:center;min-width:0;min-height:48px;padding:12px;font-size:15px;border-radius:6px}
     @keyframes spoiler-notice-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:400px){.spoiler-dialog{padding:28px 22px 22px}.spoiler-dialog h2{font-size:23px}.spoiler-dialog p{font-size:13px}}
+    #academy-truth-warning-copy p{line-height:1.7;text-wrap:balance}
+    #academy-truth-warning-copy .truth-recommendation{margin:16px 0;color:var(--gold);font-size:clamp(15px,1.6vw,18px)}
+    #academy-truth-warning-copy .truth-data{font-size:clamp(12px,1.2vw,14px)}
+    @media(max-height:490px){
+      #academy-truth-warning{max-height:calc(100svh - 20px);padding-block:16px}
+      #academy-truth-warning .spoiler-mark{display:none}
+      #academy-truth-warning h2{font-size:22px;margin-bottom:8px}
+      #academy-truth-warning-copy .truth-recommendation{margin:10px 0}
+      #academy-truth-warning .spoiler-actions{margin-top:14px}
+    }
     @media(prefers-reduced-motion:reduce){.spoiler-dialog[open]{animation:none}}
     @media(max-width:600px){.hero-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;max-width:360px}.hero-actions .button{min-width:0;padding-inline:8px;white-space:nowrap}}
     .character-part-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:860px;margin-bottom:14px}
@@ -882,10 +892,12 @@
     }
     #lumiere-combat-ranks .lc-panel {
       --bar:21px;
-      --offset:56.25%;
-      --f:#9eaec8;--e:#78b6fb;--d:#51dded;--c:#6ae4b2;--b:#f4d474;--a:#ffa170;--s:#fa7989;--u:#ca93ff;
+      --rank-count:7;
+      --slot:calc(100% / var(--rank-count));
+      --offset:calc(4.5 * var(--slot));
+      --f:#9eaec8;--e:#78b6fb;--d:#51dded;--c:#6ae4b2;--b:#f4d474;--a:#ffa170;--s:#fa7989;
       --gem:var(--b);
-      --rainbow:linear-gradient(90deg,var(--f) 4%,var(--e) 18.75%,var(--d) 31.25%,var(--c) 43.75%,var(--b) 56.25%,var(--a) 68.75%,var(--s) 81.25%,var(--u) 96%);
+      --rainbow:linear-gradient(90deg,var(--f) calc(var(--slot) / 2),var(--e),var(--d),var(--c),var(--b),var(--a),var(--s) calc(100% - var(--slot) / 2));
       user-select:none;-webkit-user-select:none;
     }
     .academy-overview .lc-panel svg {display:block}
@@ -905,14 +917,14 @@
     .academy-overview .lc-heading h2 {font:700 clamp(23px,5.65cqw,32px)/1.35 var(--serif);letter-spacing:.012em;margin:3px 0 0;color:var(--ivory)}
     #lumiere-combat-ranks .lc-scale {position:relative;margin-block:auto;padding-top:clamp(32px,7.6cqw,48px)}
     #lumiere-combat-ranks .lc-cohort {
-      position:relative;width:50%;text-align:center;padding-top:23px;
+      position:relative;text-align:center;padding-top:23px;
       font:500 clamp(12px,2.82cqw,15px)/1.4 'Noto Sans KR','Malgun Gothic',sans-serif;
       white-space:nowrap;letter-spacing:.015em;color:var(--gold)
     }
-    #lumiere-combat-ranks .lc-cohort.lc-public {width:25%;padding:0 0 23px;margin-bottom:4px;display:flex;justify-content:center;align-items:baseline;gap:.25em}
+    #lumiere-combat-ranks .lc-cohort.lc-public {width:calc(2 * var(--slot));padding:0 0 23px;margin-bottom:4px;display:flex;justify-content:center;align-items:baseline;gap:.25em}
     #lumiere-combat-ranks .lc-public .lc-brace {left:25%;width:50%;top:auto;bottom:0;transform:scaleY(-1)}
     #lumiere-combat-ranks .lc-slider {position:relative;isolation:isolate;padding:1px 0 12px;touch-action:pan-y}
-    #lumiere-combat-ranks .lc-letters,#lumiere-combat-ranks .lc-knots {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;justify-items:center}
+    #lumiere-combat-ranks .lc-letters,#lumiere-combat-ranks .lc-knots {display:grid;grid-template-columns:repeat(var(--rank-count),minmax(0,1fr));align-items:center;justify-items:center}
     #lumiere-combat-ranks .lc-letters {height:clamp(40px,9.4cqw,54px);margin-bottom:clamp(8px,1.4cqw,12px)}
     #lumiere-combat-ranks .lc-letters span {font:700 clamp(23px,5.9cqw,34px)/1 var(--roman);color:var(--hue);transition:transform .18s ease,color .18s ease}
     #lumiere-combat-ranks .lc-letters span.lc-selected {transform:scale(1.27);color:color-mix(in srgb,var(--hue) 55%,white)}
@@ -935,12 +947,13 @@
       z-index:2;border:0;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;
     }
     #lumiere-combat-ranks .lc-slider input::-webkit-slider-runnable-track {background:transparent;height:100%}
-    #lumiere-combat-ranks .lc-slider input::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:12.5%;height:100%;background:transparent;border:0}
-    #lumiere-combat-ranks .lc-slider input::-moz-range-thumb {width:12.5%;height:100%;background:transparent;border:0}
+    #lumiere-combat-ranks .lc-slider input::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:var(--slot);height:100%;background:transparent;border:0}
+    #lumiere-combat-ranks .lc-slider input::-moz-range-thumb {width:var(--slot);height:100%;background:transparent;border:0}
     #lumiere-combat-ranks .lc-slider input::-moz-range-track {background:transparent;border:0}
     #lumiere-combat-ranks :is(.lc-slider input,.lc-step):focus-visible {outline:2px solid var(--gold);outline-offset:3px}
     #lumiere-combat-ranks .lc-slider:active .lc-cursor {transition:none}
-    #lumiere-combat-ranks .lc-axis {position:relative;margin-top:2px;display:flex;align-items:start;justify-content:space-between}
+    #lumiere-combat-ranks .lc-axis {position:relative;margin-top:2px;display:grid;grid-template-columns:2fr 4fr 1fr;align-items:start}
+    #lumiere-combat-ranks .lc-cap:last-child {justify-self:end}
     #lumiere-combat-ranks .lc-cap {display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--soft);font:400 clamp(11px,2.42cqw,13px)/1.5 'Noto Sans KR','Malgun Gothic',sans-serif}
     #lumiere-combat-ranks .lc-cap svg {width:clamp(12px,3cqw,22px);height:10px}
     #lumiere-combat-ranks .lc-cohort b {font:600 1.2em/1 var(--roman);margin-left:.32em;letter-spacing:.055em}
@@ -963,7 +976,6 @@
     #lumiere-combat-ranks .lc-seal svg {position:absolute;width:100%;max-height:100%;inset:0}
     #lumiere-combat-ranks .lc-seal b {position:relative;font:700 clamp(24px,5.15cqw,36px)/1 var(--roman);margin-top:-3px;color:color-mix(in srgb,var(--gem) 54%,white)}
     #lumiere-combat-ranks .lc-summary strong {display:block;color:var(--ivory);font:600 clamp(15px,3.48cqw,20px)/1.5 var(--serif);letter-spacing:-.03em}
-    #lumiere-combat-ranks .lc-summary p {font:400 clamp(12px,2.23cqw,15px)/1.55 'Noto Sans KR','Malgun Gothic',sans-serif;letter-spacing:-.02em;color:var(--soft);margin:4px 0 0}
     #lumiere-combat-ranks .lc-step {
       flex:none;display:grid;place-items:center;width:44px;height:44px;background:color-mix(in srgb,var(--gold) 4%,transparent);
       color:var(--gold);padding:0;border:1px solid var(--filigree);border-radius:50%;touch-action:manipulation;
@@ -994,62 +1006,6 @@
       #lumiere-combat-ranks .lc-seal b {font-size:20px}
       #lumiere-combat-ranks .lc-readout {gap:6px}
       #lumiere-combat-ranks .lc-step {background:none;border:0}
-      #lumiere-combat-ranks .lc-summary p {font-size:12px;letter-spacing:-.045em}
-    }
-    #lumiere-combat-ranks .lc-panel:not(.lc-abyss) .lc-u-only,
-    #lumiere-combat-ranks .lc-abyss .lc-normal {display:none}
-    #lumiere-combat-ranks .lc-panel.lc-abyss {
-      --night:#180e17;--deep:#0f090f;
-      --gold:#f1b69d;--ivory:#ffefe1;
-      --soft:#cbbac3;--filigree:#da716753;
-      --f:#a7a7b9;--e:#8eaaca;--d:#89bfcc;--c:#93c7ba;--b:#d8bf8c;--a:#ec9879;--s:#ff766c;--u:#ff4857;
-      background:radial-gradient(ellipse at 93% 51%,#94001c42,transparent 29%),
-        radial-gradient(ellipse at 14% 102%,#5d0d1f52,transparent 52%),linear-gradient(174deg,var(--night),var(--deep) 75%);
-    }
-    #lumiere-combat-ranks .lc-abyss .lc-sky {
-      background:radial-gradient(ellipse at 80% 38%,#ab3132 0%,#5f1324 23%,transparent 54%),linear-gradient(115deg,#1b0f18,#260914);
-      mask-image:linear-gradient(black 45%,transparent 94%);
-    }
-    #lumiere-combat-ranks .lc-abyss .lc-sky::after {background:linear-gradient(90deg,var(--night) 5%,#190c16b5 33%,transparent 68%)}
-    #lumiere-combat-ranks .lc-abyss .lc-horizon {filter:url(#lc-dusk)}
-    #lumiere-combat-ranks .lc-abyss .lc-insignia {color:#ee8e80}
-    #lumiere-combat-ranks .lc-abyss .lc-letters .lc-selected {color:#ff796e;transform:scale(1.32)}
-    #lumiere-combat-ranks .lc-abyss .lc-prism {
-      background:linear-gradient(180deg,#ffffff32,transparent 36%,#0a01092b 52%,#0a01096e),
-        linear-gradient(90deg,#606074,#507092 18.75%,#5a8b97 31.25%,#75a48f 43.75%,#c5a36e 56.25%,#d46d48 68.75%,#da3943 81.25%,#610017 91%,#fa142b 98%,#ff8660);
-    }
-    #lumiere-combat-ranks .lc-abyss .lc-cursor {overflow:visible;filter:drop-shadow(0 0 6px #ef0d31c4)}
-    #lumiere-combat-ranks .lc-abyss .lc-divider {color:#ee645e}
-    #lumiere-combat-ranks .lc-abyss .lc-seal {filter:drop-shadow(0 0 10px #e312272b)}
-    #lumiere-combat-ranks .lc-abyss .lc-seal b {color:#ffd6bf}
-    #lumiere-combat-ranks .lc-abyss .lc-summary strong {display:inline;color:#ffe1ce}
-    #lumiere-combat-ranks .lc-title-epithet {color:#ff8879;font:600 clamp(13px,2.96cqw,17px)/1.4 var(--serif);letter-spacing:.08em;white-space:nowrap}
-    #lumiere-combat-ranks .lc-title-epithet::before {content:"";display:inline-block;background:#e86660;transform:rotate(45deg);width:5px;height:5px;margin:0 10px;vertical-align:.26em}
-    #lumiere-combat-ranks .lc-abyss .lc-summary p {margin-top:3px;color:#e4c8c3;font:600 clamp(13px,2.85cqw,15px)/1.75 var(--serif);letter-spacing:-.026em;text-wrap:balance}
-    #lumiere-combat-ranks .lc-abyss .lc-readout {min-width:0}
-    #lumiere-combat-ranks .lc-abyss .lc-step {color:#fba193;border-color:#e4777069}
-    #lumiere-combat-ranks .lc-abyss .lc-step:enabled:hover {border-color:#ffb4a0}
-    @keyframes lc-ash-rise {0% {opacity:0;transform:translate(-7px,13px)} 30% {opacity:.85} 100% {opacity:0;transform:translate(12px,-25px)}}
-    @keyframes lc-umbra {0% {opacity:.76} 100% {opacity:1}}
-    @media (prefers-reduced-motion:no-preference) {
-      #lumiere-combat-ranks .lc-abyss .lc-embers {animation:lc-ash-rise 6.8s -2s ease-in-out infinite}
-      #lumiere-combat-ranks .lc-abyss .lc-embers + .lc-embers {animation-delay:-5.3s;animation-duration:8.1s}
-      #lumiere-combat-ranks .lc-abyss .lc-corona {animation:lc-umbra 3.4s ease-in-out infinite alternate}
-    }
-    @container (max-width:405px) {
-      #lumiere-combat-ranks .lc-foot {min-height:94px}
-      #lumiere-combat-ranks .lc-abyss .lc-foot {position:relative;align-items:start}
-      #lumiere-combat-ranks .lc-abyss .lc-readout {display:grid;width:100%;grid-template-columns:auto 1fr 85px;column-gap:12px;row-gap:0;align-items:center}
-      #lumiere-combat-ranks .lc-abyss .lc-seal {grid-column:1;grid-row:1/3;width:59px}
-      #lumiere-combat-ranks .lc-abyss .lc-seal b {font-size:25px}
-      #lumiere-combat-ranks .lc-abyss .lc-summary {display:contents}
-      #lumiere-combat-ranks .lc-abyss .lc-summary strong {grid-column:2;grid-row:1;align-self:end;font-size:17px}
-      #lumiere-combat-ranks .lc-abyss .lc-title-epithet {grid-column:2;grid-row:2;align-self:start;font-size:13px;letter-spacing:.12em}
-      #lumiere-combat-ranks .lc-abyss .lc-title-epithet::before {display:none}
-      #lumiere-combat-ranks .lc-abyss .lc-summary p {grid-column:1/-1;grid-row:3;margin:13px 0 2px;line-height:1.85;text-align:center}
-      #lumiere-combat-ranks .lc-abyss .lc-step {position:absolute;top:5px;right:49px}
-      #lumiere-combat-ranks .lc-abyss .lc-step:last-child {right:0}
-      #lumiere-combat-ranks .lc-abyss .lc-sky::after {background:linear-gradient(90deg,var(--night),#1b0d16bf 39%,transparent 75%)}
     }
     @media (prefers-reduced-motion:reduce) {
       .academy-overview .lc-panel * {transition:none!important;animation:none!important}
@@ -1098,8 +1054,6 @@
     @container (max-width:369px) {
       #lumiere-academy-calendar .lc-calendar .lc-sky svg {right:-26px}
       #lumiere-academy-calendar .lc-calendar .lc-sky::after {background:linear-gradient(90deg,var(--night),#101e32c7 54%,transparent 82%)}
-      #lumiere-combat-ranks .lc-abyss .lc-seal {width:50px}
-      #lumiere-combat-ranks .lc-abyss .lc-readout {column-gap:8px}
       #lumiere-academy-calendar .la-date {font-size:17px}
     }
     @container (max-width:321px) {
@@ -1599,11 +1553,15 @@
   </dialog>
   <dialog class="spoiler-dialog" id="academy-truth-warning" aria-labelledby="academy-truth-warning-title" aria-describedby="academy-truth-warning-copy">
     <div class="spoiler-mark" aria-hidden="true">!</div>
-    <h2 id="academy-truth-warning-title">주의</h2>
-    <p id="academy-truth-warning-copy">해당 웹툰은 데이터 <strong>약 90MB</strong> 사용량이 필요한 장편 웹툰이며<br>이소현 캐릭터 단독 웹툰이라 중요한 웹툰이 아닙니다.</p>
+    <h2 id="academy-truth-warning-title">경고</h2>
+    <div id="academy-truth-warning-copy">
+      <p>이소현 외전은 줄거리가 복잡합니다.<br>본편 진행에 꼭 필요한 내용은 없습니다.</p>
+      <p class="truth-recommendation"><strong>가급적 이 웹툰은 건너뛰고<br>본편을 플레이하시길 권장합니다.</strong></p>
+      <p class="truth-data">전체 열람 시 데이터 약 90MB를 사용합니다.</p>
+    </div>
     <div class="spoiler-actions">
-      <button class="button" id="academy-truth-warning-cancel" type="button">취소</button>
-      <button class="button primary" id="academy-truth-warning-confirm" type="button">확인</button>
+      <button class="button primary" id="academy-truth-warning-cancel" type="button">돌아가기</button>
+      <button class="button" id="academy-truth-warning-confirm" type="button">웹툰 보기</button>
     </div>
   </dialog>
   <div id="site-shell">
@@ -1764,17 +1722,6 @@
             <div class="lc-sky" aria-hidden="true">
               <svg viewBox="0 0 660 198" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                  <filter id="lc-dusk" color-interpolation-filters="sRGB" x="-5%" y="-10%" width="110%" height="120%">
-                    <feColorMatrix type="matrix" values="1.13 .16 0 0 -.095   .21 .14 0 0 -.013   .09 .05 .13 0 .005   0 0 0 1 0"/>
-                  </filter>
-                  <radialGradient id="lc-eclipse-light">
-                    <stop offset=".31" stop-color="#ffcc8e"/><stop offset=".38" stop-color="#ff5940"/>
-                    <stop offset=".47" stop-color="#ee1829" stop-opacity=".86"/><stop offset=".72" stop-color="#bb0b27" stop-opacity=".25"/>
-                    <stop offset="1" stop-color="#8b0526" stop-opacity="0"/>
-                  </radialGradient>
-                  <linearGradient id="lc-penumbra" x2=".32" y2="1">
-                    <stop stop-color="#ff795a"/><stop offset=".38" stop-color="#ffdda2"/><stop offset="1" stop-color="#e92724"/>
-                  </linearGradient>
                   <radialGradient id="lc-aureole"><stop stop-color="#ffe7b5" stop-opacity=".43"/><stop offset=".45" stop-color="#91bbd6" stop-opacity=".22"/><stop offset="1" stop-color="#91bbd6" stop-opacity="0"/></radialGradient>
                   <linearGradient id="lc-moon" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#fff3cc"/><stop offset="1" stop-color="#f6d9ad" stop-opacity=".63"/></linearGradient>
                   <linearGradient id="lc-spire" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#455673"/><stop offset=".52" stop-color="#20334e"/><stop offset=".55" stop-color="#172842"/><stop offset="1" stop-color="#0d1c32"/></linearGradient>
@@ -1792,28 +1739,12 @@
                     <path d="M4 26v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m15-11v9m6-9v9" stroke="#edc285" stroke-width="1.8" opacity=".84"/>
                   </g>
                 </defs>
-                <g class="lc-normal">
                 <circle cx="509" cy="57" r="150" fill="url(#lc-aureole)"/>
                 <g fill="#ffecbf">
                   <circle cx="282" cy="26" r="1.2"/><circle cx="404" cy="19" r="1.1"/><circle cx="378" cy="63" r=".9"/><circle cx="315" cy="95" r="1.2"/><circle cx="590" cy="57" r="1.15"/><circle cx="603" cy="13" r=".9"/><circle cx="473" cy="16" r=".9"/><circle cx="634" cy="29" r=".95"/><circle cx="363" cy="35" r=".9"/><circle cx="288" cy="66" r="1"/><circle cx="419" cy="88" r=".9"/><circle cx="244" cy="12" r=".95"/><circle cx="458" cy="40" r=".9"/>
                 </g>
                 <use href="#lc-star" transform="translate(323 44) scale(.8)"/><use href="#lc-star" transform="translate(432 30) scale(.7)"/><use href="#lc-star" transform="translate(619 46) scale(.7)"/>
                 <circle cx="508" cy="57" r="32" fill="url(#lc-moon)"/>
-                </g>
-                <g class="lc-u-only">
-                  <g fill="#180c16" opacity=".62">
-                    <path d="M199 27 312 8 399 13 438 24 393 20 370 23 414 30 348 26 313 32 223 48Z"/>
-                    <path d="M660 3 619 15 574 12 600 20 531 24 575 27 619 22 660 27ZM660 34 608 45 579 44 538 50 604 52 635 48 660 52Z"/>
-                    <path d="M266 82 372 57 405 60 457 54 432 64 453 68 392 66 318 85Z"/>
-                  </g>
-                  <circle class="lc-corona" cx="484" cy="56" r="124" fill="url(#lc-eclipse-light)"/>
-                  <path d="M463 18 470 16 467 9 476 15 483 6 484 14 498 10 496 15 505 13 505 21 517 20 516 27 528 28 520 37 526 42 520 45 528 56 525 65 530 69 518 76 515 93 494 99 483 107 471 100 460 100 456 91 445 85 446 74 438 70 442 60 433 55 440 53 437 45 443 41 438 32 449 34 447 25 454 26 457 14Z" fill="#ff4028" opacity=".55"/>
-                  <circle cx="484" cy="56" r="41.5" stroke="url(#lc-penumbra)" stroke-width="2.3" fill="#100710"/>
-                  <path d="M443 55A41 41 0 0 1 494 16M446 73q5 14 26 24" stroke="#ffefb9" stroke-width="1.4"/>
-                  <path d="M438 53 409 47 395 51 378 44 352 47 336 36M395 51l-8 8-20 4-9 7M508 20l16-6 14 1 13-11 10-4M525 59l35-11 20 6 15-13 26 1 19-21 20-6M618 42l10 9 21-3M583 53l15 12 24 6" stroke="#f44d40" stroke-width="1.1" opacity=".87"/>
-                  <path d="M418 42 440 49 427 49ZM444 27l8 2-18-16Zm82 3-6 5 27-12Zm-90 28 10-1-22 7Z" fill="#ffb06d"/>
-                </g>
-                <g class="lc-horizon">
                 <path fill="#b1c9d7" opacity=".25" d="M363 74 422 63 446 64 483 60 514 62 549 59 506 67 464 69 479 72 444 70ZM537 37l57-10 25 2 41-9v12l-59-1ZM218 102l98-19 32 2 47-7 48 2-68 3-77 13Z"/>
                 <path d="M217 148 299 125 332 128 373 97 390 106 423 87 451 103 476 78 511 107 573 101 624 70 644 82 660 73V195H217Z" fill="#334863"/>
                 <path d="M258 148 334 119 353 123 403 107 444 117 527 92 609 108 660 84V198H258Z" fill="#243751"/>
@@ -1843,11 +1774,6 @@
                 <circle cx="518" cy="97" r="5" stroke="#f6c57e" stroke-width="1.8"/>
                 <path d="M518 92v10m-5-5h10m-18 20v-7m6 7v-7m7 7v-7m6 7v-7m6 7v-7" stroke="#d7af73" stroke-width="1.4"/>
                 <path d="M240 188 334 154 352 157 423 128 471 128 480 122 567 117 584 123 613 121 658 104 660 108V198H240Z" fill="#0b182b"/>
-                </g>
-                <g class="lc-u-only" fill="#ff8562">
-                  <path class="lc-embers" d="M505 111l3-4-1 4ZM388 92l3-6-1 6ZM594 56l2-5v4ZM654 101l3-7v5ZM356 40l3-3-2 4ZM550 26l3-5-1 5ZM456 113l5-5-3 5ZM296 78l2-5v4ZM605 131l5-4-4 6Z"/>
-                  <path class="lc-embers" d="M427 41l2-4v4ZM552 119l3-3v3ZM578 41l4-5-1 4ZM327 63l4-2-2 3ZM446 89l3-7-1 6ZM614 94l3-5v4ZM473 102l3-4-1 4ZM382 107l3-4-2 4ZM359 139l3-4-1 4Z"/>
-                </g>
               </svg>
             </div>
             <header class="lc-heading">
@@ -1869,42 +1795,33 @@
               <div class="lc-cohort lc-public" aria-hidden="true">일반인 등급 <b>F ~ E</b><span class="lc-brace"><i></i></span></div>
               <div class="lc-slider">
                 <div class="lc-letters" aria-hidden="true">
-                  <span style="--hue:var(--f)">F</span><span style="--hue:var(--e)">E</span><span style="--hue:var(--d)">D</span><span style="--hue:var(--c)">C</span><span class="lc-selected" style="--hue:var(--b)">B</span><span style="--hue:var(--a)">A</span><span style="--hue:var(--s)">S</span><span style="--hue:var(--u)">U</span>
+                  <span style="--hue:var(--f)">F</span><span style="--hue:var(--e)">E</span><span style="--hue:var(--d)">D</span><span style="--hue:var(--c)">C</span><span class="lc-selected" style="--hue:var(--b)">B</span><span style="--hue:var(--a)">A</span><span style="--hue:var(--s)">S</span>
                 </div>
                 <div class="lc-track" aria-hidden="true">
                   <div class="lc-prism"></div>
-                  <div class="lc-knots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="lc-knots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                   <svg class="lc-cursor" viewBox="0 0 40 40">
-                    <g class="lc-normal">
                     <path d="m20 0 20 20-20 20L0 20Z" fill="#fff1c7"/>
                     <path d="m20 3 17 17-17 17L3 20Z" fill="#142438"/>
                     <path d="m20 7 13 13-13 13L7 20Z" fill="currentColor"/>
                     <path d="m20 7 13 13-13 13Z" fill="#142438" opacity=".24"/>
                     <path d="m20 11 2.4 6.6L29 20l-6.6 2.4L20 29l-2.4-6.6L11 20l6.6-2.4Z" fill="#fffae5"/>
-                    </g>
-                    <g class="lc-u-only">
-                      <path fill="#180710" stroke="#ff8375" stroke-width="1.7" d="M20-3 31 12 42 20 31 28 20 43 9 28-2 20 9 12Z"/>
-                      <path fill="#e5082e" d="M20 2 24 13 20 11 16 13ZM20 38 16 27 20 29 24 27Z"/>
-                      <path fill="#ffb9a0" d="M4 20Q20 5 36 20 20 35 4 20Z"/>
-                      <circle cx="20" cy="20" r="7.5" fill="#ee102b"/>
-                      <path fill="#0d0509" d="M20 12q6 8 0 16-6-8 0-16Z"/>
-                    </g>
                   </svg>
                 </div>
-                <input type="range" min="0" max="7" step="1" value="4" aria-label="전투 등급 선택" aria-valuetext="B등급" aria-describedby="lc-legend">
+                <input type="range" min="0" max="6" step="1" value="4" aria-label="전투 등급 선택" aria-valuetext="B등급" aria-describedby="lc-legend">
               </div>
               <div class="lc-axis" aria-hidden="true">
                 <div class="lc-cap"><svg viewBox="0 0 24 10" fill="none" stroke="currentColor"><path d="M23 5H2l6-4M2 5l6 4"/></svg>낮음</div>
                 <div class="lc-cohort"><span class="lc-brace"><i></i></span>아카데미 학생 <b>D ~ A</b></div>
                 <div class="lc-cap">높음<svg viewBox="0 0 24 10" fill="none" stroke="currentColor"><path d="M1 5h21l-6-4m6 4-6 4"/></svg></div>
               </div>
-              <span class="sr-only" id="lc-legend">낮은 등급부터 F, E, D, C, B, A, S, U 순입니다. 일반인 등급은 F부터 E까지, 아카데미 학생은 D부터 A까지입니다.</span>
+              <span class="sr-only" id="lc-legend">낮은 등급부터 F, E, D, C, B, A, S 순입니다. 일반인 등급은 F부터 E까지, 아카데미 학생은 D부터 A까지입니다.</span>
             </div>
             <div class="lc-divider" aria-hidden="true"><svg viewBox="0 0 34 10" fill="currentColor"><path d="m17 0 6 5-6 5-6-5ZM4 3l3 2-3 2-3-2Zm26 0 3 2-3 2-3-2Z"/><path d="m17 2 3.5 3L17 8l-3.5-3Z" fill="#162337"/></svg></div>
             <div class="lc-foot">
               <div class="lc-readout" aria-live="polite" aria-atomic="true">
                 <div class="lc-seal">
-                  <svg class="lc-normal" viewBox="0 0 92 82" fill="none" aria-hidden="true">
+                  <svg viewBox="0 0 92 82" fill="none" aria-hidden="true">
                     <defs>
                       <path id="lc-wing" d="M24 32 15 27 2 15c1 8 5 13 11 17l11 6Zm0 8-9-4-11-7q3 10 20 17Zm0 8-8-3-7-5q4 9 17 14Zm1 8-7-3-5-4q4 8 17 11Z"/>
                       <linearGradient id="lc-leaf" x2="0" y2="1"><stop stop-color="#ffe2a6"/><stop offset="1" stop-color="#b58a4f"/></linearGradient>
@@ -1914,23 +1831,10 @@
                     <path d="M46 10q11 8 21 10v22q0 13-21 25-21-12-21-25V20q11-2 21-10Z" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-opacity=".6"/>
                     <path d="m46 0 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm0 68 4 6-4 6-4-6Z" fill="#f6d69a"/>
                   </svg>
-                  <svg class="lc-u-only" viewBox="0 0 92 82" fill="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="lc-blood" x1="0" x2=".15" y2="1">
-                        <stop stop-color="#ffad86"/><stop offset=".33" stop-color="#ff564d"/><stop offset=".7" stop-color="#9e0a24"/><stop offset="1" stop-color="#fa4736"/>
-                      </linearGradient>
-                      <path id="lc-horn" d="M36 17Q17 12 14 1q-1 16 8 23Q9 19 2 10q3 19 16 26L4 31q6 11 16 14L8 44q6 9 16 11l-8 1 14 7-4 10 15-12Z" fill="url(#lc-blood)"/>
-                    </defs>
-                    <use href="#lc-horn"/><use href="#lc-horn" transform="translate(92 0) scale(-1 1)"/>
-                    <path d="m46 3 9 12 19 4-4 22 4 7-22 19-6 13-6-13-22-19 4-7-4-22 19-4Z" stroke="url(#lc-blood)" stroke-width="2" fill="#1c0811"/>
-                    <path d="m46 11 7 9 15 3-4 19 3 5-21 19-21-19 3-5-4-19 15-3Z" fill="#7a051835" stroke="#bc2738"/>
-                    <path d="m46 3 3 8-3 6-3-6Zm0 57 3 5-3 10-3-10Z" fill="#ff9e80"/>
-                  </svg>
                   <b>B</b><span class="sr-only">등급</span>
                 </div>
                 <div class="lc-summary">
-                  <strong>아카데미 학생 범위</strong><span class="lc-title-epithet lc-u-only">대죄악들</span>
-                  <p class="lc-u-only">플레이어 도달 불가 등급</p>
+                  <strong>아카데미 학생 범위</strong>
                 </div>
               </div>
               <button type="button" class="lc-step" aria-label="한 단계 낮추기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -2316,7 +2220,6 @@
       function select(index) {
         const current = Math.max(0, Math.min(ranks.length - 1, index));
         const rank = ranks[current];
-        panel.classList.toggle('lc-abyss',rank === 'U');
         panel.style.setProperty('--gem','var(--' + rank.toLowerCase() + ')');
         panel.style.setProperty('--offset', (current + .5) / ranks.length * 100 + '%');
         letters.forEach((item,i) => item.classList.toggle('lc-selected', i === current));
@@ -2326,8 +2229,7 @@
         down.disabled = current === 0;
         up.disabled = current === ranks.length - 1;
         heading.textContent = current <= publicEnd ? '일반인 등급' :
-          current <= studentEnd ? '아카데미 학생 범위' :
-          rank === 'U' ? '초월자 등급' : '학생 범위 초과';
+          current <= studentEnd ? '아카데미 학생 범위' : '학생 범위 초과';
       }
 
       function clearHover() { letters.forEach(item => item.classList.remove('lc-over')); }
@@ -3808,13 +3710,14 @@
       academyTruthWarningRoute=route;
       academyTruthWarningOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
       if(!academyTruthWarning.open){
+        academyTruthWarning.returnValue='cancel';
         try{academyTruthWarning.showModal()}catch{
           continueToTruthReader(route);
           return;
         }
       }
       document.body.classList.add('spoiler-active');
-      academyTruthWarningConfirm?.focus({preventScroll:true});
+      academyTruthWarningCancel?.focus({preventScroll:true});
     }
     academyTruthWarning?.addEventListener('close',()=>{
       const accepted=academyTruthWarning.returnValue==='confirm';
