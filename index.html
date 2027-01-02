@@ -952,7 +952,7 @@
     #lumiere-combat-ranks .lc-slider input::-moz-range-track {background:transparent;border:0}
     #lumiere-combat-ranks :is(.lc-slider input,.lc-step):focus-visible {outline:2px solid var(--gold);outline-offset:3px}
     #lumiere-combat-ranks .lc-slider:active .lc-cursor {transition:none}
-    #lumiere-combat-ranks .lc-axis {position:relative;margin-top:2px;display:grid;grid-template-columns:2fr 4fr 1fr;align-items:start}
+    #lumiere-combat-ranks .lc-axis {position:relative;margin-top:2px;display:grid;grid-template-columns:2fr minmax(0,4fr) minmax(0,1fr);align-items:start}
     #lumiere-combat-ranks .lc-cap:last-child {justify-self:end}
     #lumiere-combat-ranks .lc-cap {display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--soft);font:400 clamp(11px,2.42cqw,13px)/1.5 'Noto Sans KR','Malgun Gothic',sans-serif}
     #lumiere-combat-ranks .lc-cap svg {width:clamp(12px,3cqw,22px);height:10px}
